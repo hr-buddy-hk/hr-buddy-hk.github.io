@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Buddy HK ｜ HR 好拍檔 — 香港 HR 日常百寶箱</title>
+    <meta name="description" content="免登入、即開即用、緊貼香港《僱傭條例》與實務需要的純前端 HR 小工具箱。所有運算 100% 於瀏覽器本地完成，保障私隱。">
+
+    <!-- Favicon: "HR 字母印章" Logo -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F2942'/%3E%3Ctext x='32' y='36' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='23' fill='%23FFFFFF'%3EHR%3C/text%3E%3Cpath d='M20 44.5L27.5 49L44 40' stroke='%232DD4BF' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='50' cy='14' r='3.5' fill='%232DD4BF'/%3E%3C/svg%3E">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter & Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#0F2942',
+                            900: '#091b2e',
+                        },
+                        tealBrand: {
+                            600: '#0D9488',
+                            700: '#0f766e',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        /* Offset anchor scroll so sticky header does not cover section titles */
+        .section-anchor {
+            scroll-margin-top: 92px;
+        }
+        /* Subtle architectural dot grid for hero background */
+        .hero-pattern {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .tool-card-live {
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .tool-card-live:hover {
+            transform: translateY(-2px);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-700 antialiased min-h-screen flex flex-col selection:bg-teal-100 selection:text-[#0F2942]">
+
+    <!-- ==================== TOP NAVIGATION BAR ==================== -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Brand Logo (Left) -->
+            <a href="index.html" class="flex items-center gap-2.5 group focus:outline-none">
+                <!-- Custom Inline SVG Logo: "HR 字母印章" — Navy badge with HR monogram + teal smile-check -->
+                <svg class="w-10 h-10 shrink-0 transition-transform duration-200 group-hover:scale-105" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="HR Buddy HK Logo">
+                    <rect width="64" height="64" rx="16" fill="#0F2942"/>
+                    <text x="32" y="36" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="23" fill="#FFFFFF" letter-spacing="0.5">HR</text>
+                    <path d="M20 44.5L27.5 49L44 40" stroke="#2DD4BF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="50" cy="14" r="3.5" fill="#2DD4BF"/>
+                </svg>
+                <div class="leading-tight">
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="text-base sm:text-lg font-extrabold text-[#0F2942] tracking-tight">HR Buddy HK</span>
+                        <span class="text-slate-300 font-light hidden sm:inline">｜</span>
+                        <span class="text-sm sm:text-base font-bold text-[#0D9488] hidden sm:inline">HR 好拍檔</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 font-medium sm:hidden">HR 好拍檔</p>
+                </div>
+            </a>
+
+            <!-- Right Trust Indicators -->
+            <div class="flex items-center gap-2.5 shrink-0">
+                <a href="#directory" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-[#0F2942] hover:bg-slate-100 transition">
+                    <span>全部工具目錄</span>
+                    <span id="navLiveBadge" class="px-1.5 py-0.5 rounded-md bg-teal-50 text-[#0D9488] text-[11px] font-bold">4 可用</span>
+                </a>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-50/90 border border-teal-200/80 text-[#0D9488] text-[11px] sm:text-xs font-semibold">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                    <span class="hidden sm:inline">100% 純前端本地運算 · 資料不上傳</span>
+                    <span class="sm:hidden">純前端 · 資料不上傳</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== EXECUTIVE HERO SECTION ==================== -->
+    <section class="relative overflow-hidden bg-[#0F2942] text-white">
+        <!-- Layered Professional Gradient + Subtle Dot Pattern -->
+        <div class="absolute inset-0 bg-gradient-to-br from-[#0B1F33] via-[#0F2942] to-[#0D6B68] opacity-95"></div>
+        <div class="absolute inset-0 hero-pattern opacity-60"></div>
+        <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#0D9488]/25 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-32 -left-24 w-80 h-80 rounded-full bg-sky-400/10 blur-3xl pointer-events-none"></div>
+
+        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-11 sm:py-14">
+            <div class="max-w-3xl mx-auto text-center">
+                <!-- Eyebrow Pill -->
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-teal-200 text-xs font-semibold tracking-wide mb-4">
+                    <span class="w-1.5 h-1.5 rounded-full bg-teal-400"></span>
+                    <span>專為香港 HR 從業員打造 · 免費開源實務工具箱</span>
+                </div>
+
+                <h1 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-tight leading-tight mb-3">
+                    香港 HR 日常百寶箱
+                </h1>
+                <p class="text-sm sm:text-base text-slate-200/90 max-w-2xl mx-auto mb-7 leading-relaxed">
+                    免登入、即開即用、緊貼香港《僱傭條例》與日常行政流程。所有名單及薪酬運算 100% 於瀏覽器本地完成，符合 PDPO 私隱原則。
+                </p>
+
+                <!-- Elevated Bilingual Search Bar -->
+                <div class="max-w-2xl mx-auto relative group">
+                    <div class="absolute -inset-0.5 bg-gradient-to-r from-teal-400/40 via-sky-300/30 to-teal-400/40 rounded-2xl blur opacity-40 group-focus-within:opacity-80 transition duration-200"></div>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <svg class="w-5 h-5 text-slate-400 group-focus-within:text-[#0D9488] transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                        </div>
+                        <input
+                            type="text"
+                            id="searchInput"
+                            autocomplete="off"
+                            placeholder="搜尋工具或法例關鍵字：MPF、713、468、Last Day、IR56E、抽獎..."
+                            class="w-full pl-11 pr-20 py-3.5 sm:py-4 rounded-2xl bg-white text-slate-900 placeholder-slate-400 shadow-xl focus:outline-none focus:ring-2 focus:ring-[#0D9488] text-sm sm:text-base"
+                        >
+                        <div class="absolute inset-y-0 right-0 pr-3 flex items-center gap-1.5">
+                            <kbd id="searchShortcutHint" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-400 text-[11px] font-semibold">/</kbd>
+                            <button
+                                type="button"
+                                id="clearSearchBtn"
+                                aria-label="清除搜尋"
+                                class="hidden items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 Compact Value Pillars -->
+                <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-6 text-xs text-slate-200/90 font-medium">
+                    <span class="inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-teal-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        免註冊、即開即用
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-teal-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        零伺服器上傳 · PDPO 私隱合規
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-teal-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        支援一鍵複製、PDF 列印及 .ics 匯出
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10">
+
+        <!-- ==================== FEATURED LIVE TOOLS SPOTLIGHT ==================== -->
+        <section id="featuredSection" aria-label="立即可用精選工具">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0D9488] mb-1">
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-[#0D9488]"></span>
+                        </span>
+                        <span>Ready to Use</span>
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-[#0F2942] tracking-tight">立即可用精選工具</h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500">已上線並完成本地運算測試，點擊即可開始使用</p>
+            </div>
+
+            <div id="featuredGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </section>
+
+        <!-- ==================== DIRECTORY CONTROL BAR (FILTER + QUICK JUMP) ==================== -->
+        <section id="directory" class="section-anchor space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-[#0F2942] tracking-tight">五大 HR 職能工具目錄</h2>
+                        <p id="resultSummary" class="text-xs sm:text-sm text-slate-500 mt-0.5">載入中...</p>
+                    </div>
+
+                    <!-- Segmented Status Filter -->
+                    <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80 self-start md:self-auto" role="tablist" aria-label="工具狀態篩選">
+                        <button type="button" data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">
+                            全部 <span id="countAll" class="ml-0.5 opacity-75"></span>
+                        </button>
+                        <button type="button" data-filter="live" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">
+                            立即可用 <span id="countLive" class="ml-0.5 opacity-75"></span>
+                        </button>
+                        <button type="button" data-filter="coming_soon" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">
+                            即將推出 <span id="countSoon" class="ml-0.5 opacity-75"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 5 Quick-Jump Category Pills -->
+                <nav aria-label="快速跳轉分類" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-2 border-t border-slate-100">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider shrink-0 mr-1">分類跳轉</span>
+                    <a href="#sec-cb" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 hover:bg-[#0F2942] text-slate-700 hover:text-white border border-slate-200 hover:border-[#0F2942] text-xs font-semibold transition">
+                        <span class="text-[10px] font-extrabold opacity-70">01</span> 薪酬及法例
+                    </a>
+                    <a href="#sec-lifecycle" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 hover:bg-[#0D9488] text-slate-700 hover:text-white border border-slate-200 hover:border-[#0D9488] text-xs font-semibold transition">
+                        <span class="text-[10px] font-extrabold opacity-70">02</span> 招聘及入離職
+                    </a>
+                    <a href="#sec-talent" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 hover:bg-[#0F2942] text-slate-700 hover:text-white border border-slate-200 hover:border-[#0F2942] text-xs font-semibold transition">
+                        <span class="text-[10px] font-extrabold opacity-70">03</span> 人才及人力規劃
+                    </a>
+                    <a href="#sec-ld" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 hover:bg-[#0F2942] text-slate-700 hover:text-white border border-slate-200 hover:border-[#0F2942] text-xs font-semibold transition">
+                        <span class="text-[10px] font-extrabold opacity-70">04</span> 培訓及發展
+                    </a>
+                    <a href="#sec-engagement" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 hover:bg-[#0F2942] text-slate-700 hover:text-white border border-slate-200 hover:border-[#0F2942] text-xs font-semibold transition">
+                        <span class="text-[10px] font-extrabold opacity-70">05</span> 員工體驗及活動
+                    </a>
+                </nav>
+            </div>
+
+            <!-- 5 Category Sections rendered dynamically from HR_CATEGORIES -->
+            <div id="categoriesContainer" class="space-y-6"></div>
+
+            <!-- Friendly Empty State (when search/filter matches 0 tools) -->
+            <div id="emptyState" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-12 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                <h3 class="text-base font-bold text-[#0F2942] mb-1">找不到相符工具</h3>
+                <p class="text-sm text-slate-500 mb-5">請嘗試其他中英文關鍵字（例如：MPF、IR56E、Last Day、Profile、抽獎）或重設篩選條件</p>
+                <button
+                    type="button"
+                    id="resetSearchBtn"
+                    class="px-5 py-2.5 rounded-xl bg-[#0F2942] hover:bg-[#0D9488] text-white text-sm font-semibold transition shadow-sm"
+                >
+                    重設搜尋及篩選
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t border-slate-200 mt-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#0D9488]"></span>
+                    <span class="text-sm font-extrabold text-[#0F2942]">© 2026 HR Buddy HK ｜ HR 好拍檔</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-4 text-xs">
+                    <span class="font-semibold text-[#0D9488]">私隱保障：純前端運算，所有資料僅保留於瀏覽器本地，絕不上傳。</span>
+                    <a href="#" class="text-slate-400 hover:text-[#0F2942] font-semibold transition">回到頂部 ↑</a>
+                </div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-4 py-3 text-xs text-slate-500 leading-relaxed">
+                <strong class="text-slate-700">免責聲明：</strong>本網站之計算結果及清單僅供日常行政參考，並不構成任何法律或專業意見。一切規定均以香港《僱傭條例》、強積金條例、稅務局及勞工處最新公佈之原文及指引為準。
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lightweight Toast Notification for Wishlist Votes -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-16 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-[#0F2942] text-white px-4 py-3 rounded-xl shadow-xl border border-white/10 text-sm font-medium flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-teal-500/20 text-teal-300 flex items-center justify-center text-xs font-bold">✓</span>
+            <span id="toastMsg">操作成功</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * HR_CATEGORIES — 網站工具資料中心 (Data-Driven Architecture)
+         * ============================================================================
+         * 日後於 GitHub Pages 新增獨立工具 HTML 檔案時：
+         * 1. 將該工具的 status 由 'coming_soon' 改為 'live'
+         * 2. 確認 href 與上傳至 GitHub 的檔名一致（例如 'mpf-offset.html'）
+         * 3. photo 為 Unsplash 相片 ID（images.unsplash.com/photo-<ID>），留空則自動顯示 Emoji 圖示
+         * 首頁便會自動更新狀態標籤、精選區塊及「立即使用 →」連結！
+         */
+        const HR_CATEGORIES = [
+            {
+                id: 'cb',
+                anchor: 'sec-cb',
+                num: '01',
+                icon: '⚖️',
+                title: '薪酬及法例',
+                en: 'C&B & Compliance',
+                subtitle: '香港《僱傭條例》計算、強積金對沖及法定薪酬覆核',
+                accent: '#0F2942',
+                tools: [
+                    {
+                        id: 'mpf-offset',
+                        icon: '🧮',
+                        title: '「取消強積金對沖」遣散費／長服金計算器',
+                        en: 'MPF Offsetting Abolition Calculator',
+                        desc: '劃分轉制前後年資，自動計算上限及明細',
+                        href: 'mpf-offset.html',
+                        photo: '1554224155-6726b3ff858f',
+                        status: 'coming_soon',
+                        keywords: 'mpf 對沖 遣散費 長服金 severance long service lsp sp'
+                    },
+                    {
+                        id: 'adw-713',
+                        icon: '💰',
+                        title: '713 條例（ADW）平均日薪計算器',
+                        en: '713 Average Daily Wages Calculator',
+                        desc: '輸入過去 12 個月工資及剔除期，精準覆核法定薪酬',
+                        href: 'adw-713.html',
+                        photo: '1579621970563-ebec7560ff3e',
+                        status: 'coming_soon',
+                        keywords: '713 adw 平均日薪 年假 病假 產假 法定假日'
+                    },
+                    {
+                        id: 'rule-468',
+                        icon: '⏱️',
+                        title: '「468」連續性合約工時檢查器',
+                        en: '468 Continuous Contract Checker',
+                        desc: '輸入兼職／散工過去 4 週工時，即時檢查合規資格',
+                        href: 'rule-468.html',
+                        photo: '1501139083538-0139583c060f',
+                        status: 'coming_soon',
+                        keywords: '468 418 兼職 散工 連續性合約 part time'
+                    },
+                    {
+                        id: 'last-payment',
+                        icon: '🧾',
+                        title: '最後一日工資（Last Payment）綜合計算器',
+                        en: 'Final Settlement Calculator',
+                        desc: '一站式計齊離職糧、未放年假、代通知金及 MPF',
+                        href: 'last-payment.html',
+                        photo: '1563986768609-322da13575f3',
+                        status: 'coming_soon',
+                        keywords: 'last payment 離職糧 代通知金 未放年假 mpf'
+                    },
+                    {
+                        id: 'sick-leave',
+                        icon: '🏥',
+                        title: '病假累積（Cat 1 / Cat 2）計算器',
+                        en: 'Paid Sickness Days Calculator',
+                        desc: '按入職日期自動推算有薪病假累積日數',
+                        href: 'sick-leave.html',
+                        photo: '1576091160399-112ba8d25d1d',
+                        status: 'coming_soon',
+                        keywords: 'sick leave 病假 cat 1 cat 2 有薪病假'
+                    }
+                ]
+            },
+            {
+                id: 'lifecycle',
+                anchor: 'sec-lifecycle',
+                num: '02',
+                icon: '🚀',
+                title: '招聘及入離職',
+                en: 'Onboarding & Lifecycle',
+                subtitle: '新員工入職、通知期推算、離職手續及日常 HR 文書',
+                accent: '#0D9488',
+                tools: [
+                    {
+                        id: 'onboarding',
+                        icon: '✅',
+                        title: '香港新員工到職互動 Checklist',
+                        en: 'HK New Hire Onboarding Checklist',
+                        desc: '輸入入職日自動推算 MPF 60 日、IR56E 及試用期死線，支援 .ics 匯出',
+                        href: 'onboarding.html',
+                        photo: '1521791136064-7986c2920216',
+                        status: 'live',
+                        keywords: 'onboarding checklist 入職 mpf ir56e 試用期 ics'
+                    },
+                    {
+                        id: 'lastday',
+                        icon: '📅',
+                        title: '通知期與 Last Day 推算器',
+                        en: 'Notice Period & Last Day Calculator',
+                        desc: '自動計算最後工作日，內置香港公眾假期及週末提示',
+                        href: 'lastday.html',
+                        photo: '1506784983877-45594efa4cbe',
+                        status: 'live',
+                        keywords: 'last day notice 通知期 遞信 離職 公眾假期'
+                    },
+                    {
+                        id: 'offboarding',
+                        icon: '👋',
+                        title: '員工離職（Offboarding）互動 Checklist',
+                        en: 'Employee Offboarding Checklist',
+                        desc: '涵蓋 IR56F/G、7 日出糧死線及部門交接清單',
+                        href: 'offboarding.html',
+                        photo: '1586281380349-632531db7ed4',
+                        status: 'coming_soon',
+                        keywords: 'offboarding 離職 ir56f ir56g 交接 報稅'
+                    },
+                    {
+                        id: 'jd-checker',
+                        icon: '🔍',
+                        title: 'JD 招聘廣告反歧視合規檢查器',
+                        en: 'Equal Opportunity JD Checker',
+                        desc: '自動標記可能觸犯平機會條例的敏感字眼並提供建議',
+                        href: 'jd-checker.html',
+                        photo: '1515378791036-0648a3ef77b2',
+                        status: 'coming_soon',
+                        keywords: 'jd 招聘廣告 反歧視 平機會 eoc 合規'
+                    },
+                    {
+                        id: 'hr-letters',
+                        icon: '✉️',
+                        title: '標準 HR 中英文信件生成器',
+                        en: 'Bilingual HR Letter Generator',
+                        desc: '一鍵生成入職確認信、Reference Letter、警告信等中英範本',
+                        href: 'hr-letters.html',
+                        photo: '1450101499163-c8848c66ca85',
+                        status: 'coming_soon',
+                        keywords: 'letter reference confirmation warning 信件 範本'
+                    }
+                ]
+            },
+            {
+                id: 'talent',
+                anchor: 'sec-talent',
+                num: '03',
+                icon: '📊',
+                title: '人才及人力規劃',
+                en: 'Talent & Manpower',
+                subtitle: '管理層匯報、個人人才檔案及接班梯隊視覺化分析',
+                accent: '#3B82F6',
+                tools: [
+                    {
+                        id: 'talent-profile',
+                        icon: '📄',
+                        title: 'Executive Talent Profile 一頁紙生成器',
+                        en: 'Executive Talent Profile Generator (EN)',
+                        desc: '專為管理層及 Promotion Board 設計的英文人才檔案 PDF 生成器',
+                        href: 'talent-profile.html',
+                        photo: '1573496359142-b8d87734a5a2',
+                        status: 'live',
+                        keywords: 'talent profile promotion board pdf 人才檔案 接班 管理層'
+                    },
+                    {
+                        id: 'manpower-dashboard',
+                        icon: '📈',
+                        title: '部門人力及退休風險（Retirement Cliff）儀表板',
+                        en: 'Manpower & Retirement Cliff Dashboard',
+                        desc: '匯入 Excel 即時分析年齡結構、年資及未來 5 年退休高峰',
+                        href: 'manpower-dashboard.html',
+                        photo: '1551288049-bebda4e38f71',
+                        status: 'coming_soon',
+                        keywords: 'manpower retirement cliff excel 年齡 年資 退休 儀表板'
+                    },
+                    {
+                        id: 'nine-box',
+                        icon: '🧩',
+                        title: '9-Box Grid 九宮格人才矩陣生成器',
+                        en: '9-Box Talent Grid Generator',
+                        desc: '按績效與潛力自動歸類人才並匯出匯報圖表',
+                        href: 'nine-box.html',
+                        photo: '1553877522-43269d4ea984',
+                        status: 'coming_soon',
+                        keywords: '9-box 九宮格 績效 潛力 人才矩陣'
+                    },
+                    {
+                        id: 'succession-bench',
+                        icon: '🛡️',
+                        title: '關鍵職位接班梯隊（Bench Strength）報告',
+                        en: 'Critical Roles Bench Strength Report',
+                        desc: '視覺化呈現關鍵崗位的接班準備度與空缺風險',
+                        href: 'succession-bench.html',
+                        photo: '1552664730-d307ca884978',
+                        status: 'coming_soon',
+                        keywords: 'succession bench strength 接班 關鍵職位 梯隊'
+                    }
+                ]
+            },
+            {
+                id: 'ld',
+                anchor: 'sec-ld',
+                num: '04',
+                icon: '🎓',
+                title: '培訓及發展',
+                en: 'Learning & Development',
+                subtitle: '批量證書製作、進修資助賠償計算及港交所 ESG 培訓數據',
+                accent: '#D97706',
+                tools: [
+                    {
+                        id: 'e-certificate',
+                        icon: '📜',
+                        title: '電子培訓證書（e-Certificate）批量生成器',
+                        en: 'Bulk e-Certificate Generator',
+                        desc: '貼上學員名單與公司 Logo，本地批量產出 PDF 證書打包下載',
+                        href: 'e-certificate.html',
+                        photo: '1523240795612-9a054b0db644',
+                        status: 'coming_soon',
+                        keywords: 'certificate 證書 培訓 批量 pdf zip'
+                    },
+                    {
+                        id: 'training-bond',
+                        icon: '📐',
+                        title: '進修資助賠償期（Bonding）按比例計算器',
+                        en: 'Training Bond Clawback Calculator',
+                        desc: '輸入資助額與離職日，自動算出按比例退還金額',
+                        href: 'training-bond.html',
+                        photo: '1434030216411-0b793f4b4173',
+                        status: 'coming_soon',
+                        keywords: 'bonding clawback 進修 資助 賠償 pro-rata'
+                    },
+                    {
+                        id: 'esg-training',
+                        icon: '🌱',
+                        title: 'ESG 培訓數據計算及圖表生成器',
+                        en: 'HKEX ESG Training Metrics Generator',
+                        desc: '依港交所 ESG 指引計算受訓比率與平均時數並生成圖表',
+                        href: 'esg-training.html',
+                        photo: '1473186578172-c141e6798cf4',
+                        status: 'coming_soon',
+                        keywords: 'esg hkex 港交所 培訓 時數 圖表'
+                    },
+                    {
+                        id: 'training-survey',
+                        icon: '📝',
+                        title: 'Kirkpatrick 課後評估／年度 TNA 中英題庫',
+                        en: 'Kirkpatrick & TNA Question Bank',
+                        desc: '按課程性質挑選現成中英問卷，一鍵複製至 Google Forms',
+                        href: 'training-survey.html',
+                        photo: '1524178232363-1fb2b075b655',
+                        status: 'coming_soon',
+                        keywords: 'kirkpatrick tna 問卷 評估 培訓需求 google forms'
+                    }
+                ]
+            },
+            {
+                id: 'engagement',
+                anchor: 'sec-engagement',
+                num: '05',
+                icon: '🎉',
+                title: '員工體驗及活動',
+                en: 'Staff Engagement',
+                subtitle: '公司抽獎、團隊分組、電子感謝卡及香港節日內部通告',
+                accent: '#E11D48',
+                tools: [
+                    {
+                        id: 'lucky-draw',
+                        icon: '🎁',
+                        title: 'Annual Dinner 幸運大抽獎工具',
+                        en: 'Annual Dinner Lucky Draw',
+                        desc: '貼上名單即抽，支援全螢幕動畫、自動剔除中獎者及匯出名單',
+                        href: 'lucky-draw.html',
+                        photo: '1511795409834-ef04bbd61622',
+                        status: 'live',
+                        keywords: 'lucky draw annual dinner 抽獎 活動 派對'
+                    },
+                    {
+                        id: 'team-generator',
+                        icon: '🤝',
+                        title: '活動隨機分組器（支援跨部門打散）',
+                        en: 'Random Team Generator',
+                        desc: '方便 Orientation 及 Workshop 快速編組並支援跨部門平均分配',
+                        href: 'team-generator.html',
+                        photo: '1522071820081-009f0129c71c',
+                        status: 'coming_soon',
+                        keywords: 'team generator 分組 跨部門 orientation workshop'
+                    },
+                    {
+                        id: 'kudos-card',
+                        icon: '💌',
+                        title: '電子感謝卡（Kudos Card）與節日早放海報',
+                        en: 'Kudos Card & Festival Poster Generator',
+                        desc: '即時生成精美職場感謝卡及中秋／冬至早放通告圖片',
+                        href: 'kudos-card.html',
+                        photo: '1513151233558-d860c5398176',
+                        status: 'coming_soon',
+                        keywords: 'kudos card 感謝卡 早放 海報 中秋 冬至'
+                    },
+                    {
+                        id: 'enps-calculator',
+                        icon: '📊',
+                        title: 'eNPS 員工淨推薦值計算及圖表生成器',
+                        en: 'eNPS Calculator & Chart Generator',
+                        desc: '輸入評分分佈即時計算 eNPS 並匯出 PNG 圖表貼入簡報',
+                        href: 'enps-calculator.html',
+                        photo: '1460925895917-afdab827c52f',
+                        status: 'coming_soon',
+                        keywords: 'enps 滿意度 淨推薦值 問卷 圖表'
+                    },
+                    {
+                        id: 'hr-notices',
+                        icon: '📢',
+                        title: '香港節日／颱風黑雨內部通告文案範本',
+                        en: 'HK Festival & Typhoon Notice Templates',
+                        desc: '提供正式及輕鬆語氣的中英對照內部 Email 範本',
+                        href: 'hr-notices.html',
+                        photo: '1534274988757-a28bf1a57c17',
+                        status: 'coming_soon',
+                        keywords: '節日 颱風 黑雨 通告 email 文案 範本'
+                    }
+                ]
+            }
+        ];
+
+        // ==================== STATE & WISHLIST VOTING (localStorage) ====================
+        const VOTE_STORAGE_KEY = 'hr_buddy_hk_wishlist_votes_v1';
+        let activeFilter = 'all'; // 'all' | 'live' | 'coming_soon'
+        let voteStore = {};
+
+        try {
+            voteStore = JSON.parse(localStorage.getItem(VOTE_STORAGE_KEY) || '{}');
+        } catch (err) {
+            voteStore = {};
+        }
+
+        function getBaseVoteCount(toolId) {
+            let hash = 0;
+            for (let i = 0; i < toolId.length; i++) {
+                hash = (hash * 31 + toolId.charCodeAt(i)) % 23;
+            }
+            return 10 + hash;
+        }
+
+        function getVoteInfo(toolId) {
+            const voted = !!voteStore['voted_' + toolId];
+            const count = typeof voteStore[toolId] === 'number'
+                ? voteStore[toolId]
+                : getBaseVoteCount(toolId);
+            return { voted, count };
+        }
+
+        function toggleVote(toolId) {
+            const { voted, count } = getVoteInfo(toolId);
+            if (voted) {
+                voteStore['voted_' + toolId] = false;
+                voteStore[toolId] = Math.max(0, count - 1);
+                showToast('已取消許願投票');
+            } else {
+                voteStore['voted_' + toolId] = true;
+                voteStore[toolId] = count + 1;
+                showToast('感謝許願！我們會優先開發此工具');
+            }
+            try {
+                localStorage.setItem(VOTE_STORAGE_KEY, JSON.stringify(voteStore));
+            } catch (err) {}
+            renderDirectory();
+        }
+
+        // ==================== TOAST NOTIFICATION ====================
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('translate-y-16', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-16', 'opacity-0');
+            }, 2400);
+        }
+
+        // ==================== DOM ELEMENTS ====================
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const searchShortcutHint = document.getElementById('searchShortcutHint');
+        const resetSearchBtn = document.getElementById('resetSearchBtn');
+        const featuredSection = document.getElementById('featuredSection');
+        const featuredGrid = document.getElementById('featuredGrid');
+        const categoriesContainer = document.getElementById('categoriesContainer');
+        const emptyState = document.getElementById('emptyState');
+        const resultSummary = document.getElementById('resultSummary');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        // ==================== PHOTO HELPERS (Unsplash) ====================
+        function photoUrl(photoId, w, h) {
+            return `https://images.unsplash.com/photo-${photoId}?auto=format&fit=crop&w=${w}&h=${h}&q=70`;
+        }
+
+        // Thumbnail for directory cards; falls back to emoji icon if photo missing or fails to load
+        function thumbHtml(tool, isLive) {
+            const img = tool.photo
+                ? `<img src="${photoUrl(tool.photo, 192, 192)}" alt="" loading="lazy"
+                        onerror="this.remove()"
+                        class="absolute inset-0 w-full h-full object-cover ${isLive ? 'group-hover:scale-105' : 'grayscale-[35%] opacity-90'} transition duration-300">`
+                : '';
+            return `
+                <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 border ${isLive ? 'bg-teal-50 border-teal-200/70' : 'bg-slate-100 border-slate-200/70'} flex items-center justify-center text-2xl">
+                    <span>${tool.icon}</span>
+                    ${img}
+                    ${tool.photo ? `<span class="absolute bottom-1 right-1 w-6 h-6 rounded-md bg-white/95 shadow-sm flex items-center justify-center text-xs">${tool.icon}</span>` : ''}
+                </div>
+            `;
+        }
+
+        // ==================== FEATURED LIVE TOOLS ====================
+        function renderFeaturedLiveTools() {
+            const liveItems = [];
+            HR_CATEGORIES.forEach(cat => {
+                cat.tools.forEach(tool => {
+                    if (tool.status === 'live') {
+                        liveItems.push({ tool, cat });
+                    }
+                });
+            });
+
+            // Update global counters
+            const totalTools = HR_CATEGORIES.reduce((acc, c) => acc + c.tools.length, 0);
+            const liveTotal = liveItems.length;
+            const soonTotal = totalTools - liveTotal;
+            document.getElementById('countAll').textContent = `(${totalTools})`;
+            document.getElementById('countLive').textContent = `(${liveTotal})`;
+            document.getElementById('countSoon').textContent = `(${soonTotal})`;
+            document.getElementById('navLiveBadge').textContent = `${liveTotal} 可用`;
+
+            featuredGrid.innerHTML = liveItems.map(({ tool, cat }) => `
+                <a href="${tool.href}"
+                   class="tool-card-live group bg-white rounded-2xl border border-slate-200 hover:border-[#0D9488] shadow-sm hover:shadow-md flex flex-col justify-between relative overflow-hidden">
+                    <!-- Photo Banner -->
+                    <div class="relative h-36 sm:h-40 overflow-hidden bg-gradient-to-br from-[#0F2942] to-[#0D9488] flex items-center justify-center text-4xl">
+                        <span>${tool.icon}</span>
+                        ${tool.photo ? `<img src="${photoUrl(tool.photo, 640, 360)}" alt="${tool.en}" loading="lazy" onerror="this.remove()"
+                            class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500">` : ''}
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#0F2942]/70 via-[#0F2942]/10 to-transparent"></div>
+                        <div class="absolute top-3 left-3 w-9 h-9 rounded-xl bg-white/95 shadow-sm flex items-center justify-center text-base">
+                            ${tool.icon}
+                        </div>
+                        <span class="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] leading-none font-bold bg-white/95 text-emerald-700 shadow-sm">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            LIVE
+                        </span>
+                        <p class="absolute bottom-2.5 left-3 text-[11px] leading-none font-bold text-white/95 tracking-wide">${cat.num} ${cat.title}</p>
+                    </div>
+                    <div class="p-5 pb-0">
+                        <h3 class="text-sm sm:text-[15px] font-extrabold text-[#0F2942] group-hover:text-[#0D9488] transition leading-snug mb-1.5">
+                            ${tool.title}
+                        </h3>
+                        <p class="text-xs text-slate-500 leading-relaxed line-clamp-2">
+                            ${tool.desc}
+                        </p>
+                    </div>
+                    <div class="mx-5 mb-4 mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#0F2942] group-hover:text-[#0D9488] transition">
+                        <span>立即開啟工具</span>
+                        <span class="transform group-hover:translate-x-1 transition">→</span>
+                    </div>
+                </a>
+            `).join('');
+        }
+
+        // ==================== FILTER BUTTON UI ====================
+        function updateFilterButtons() {
+            filterBtns.forEach(btn => {
+                const isActive = btn.dataset.filter === activeFilter;
+                btn.className = isActive
+                    ? 'filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-[#0F2942] text-white shadow-sm'
+                    : 'filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-[#0F2942] hover:bg-white/70';
+            });
+        }
+
+        // ==================== DIRECTORY RENDERING ====================
+        function renderDirectory() {
+            const query = searchInput.value.trim().toLowerCase();
+            let totalVisibleTools = 0;
+            let totalVisibleSections = 0;
+            let liveCount = 0;
+
+            // Hide featured spotlight while actively searching or filtering so focus stays on results
+            const showFeatured = !query && activeFilter === 'all';
+            featuredSection.classList.toggle('hidden', !showFeatured);
+
+            const sectionsHtml = HR_CATEGORIES.map(cat => {
+                const matchedTools = cat.tools.filter(tool => {
+                    if (activeFilter === 'live' && tool.status !== 'live') return false;
+                    if (activeFilter === 'coming_soon' && tool.status === 'live') return false;
+                    if (!query) return true;
+                    const haystack = `${tool.title} ${tool.en} ${tool.desc} ${tool.keywords} ${cat.title} ${cat.en}`.toLowerCase();
+                    return haystack.includes(query);
+                });
+
+                if (matchedTools.length === 0) return '';
+
+                totalVisibleSections++;
+                totalVisibleTools += matchedTools.length;
+                const catLiveCount = matchedTools.filter(t => t.status === 'live').length;
+                liveCount += catLiveCount;
+
+                const cardsHtml = matchedTools.map(tool => {
+                    const isLive = tool.status === 'live';
+
+                    if (isLive) {
+                        return `
+                            <a href="${tool.href}"
+                               class="tool-card-live group bg-white rounded-xl border border-slate-200 hover:border-[#0D9488] shadow-sm hover:shadow-md p-4 flex flex-col justify-between gap-3.5">
+                                <div class="flex items-start gap-3.5">
+                                    ${thumbHtml(tool, true)}
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <h4 class="text-sm sm:text-[15px] font-bold text-[#0F2942] group-hover:text-[#0D9488] transition leading-snug">
+                                                ${tool.title}
+                                            </h4>
+                                            <span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                LIVE
+                                            </span>
+                                        </div>
+                                        <p class="text-[11px] text-slate-400 font-medium mt-0.5">${tool.en}</p>
+                                        <p class="text-xs sm:text-[13px] text-slate-600 mt-1.5 leading-relaxed">${tool.desc}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-end pt-2.5 border-t border-slate-100">
+                                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0F2942] group-hover:bg-[#0D9488] text-white text-xs font-semibold transition shadow-sm">
+                                        立即使用
+                                        <span class="transform group-hover:translate-x-0.5 transition">→</span>
+                                    </span>
+                                </div>
+                            </a>
+                        `;
+                    }
+
+                    const { voted, count } = getVoteInfo(tool.id);
+                    const btnStyle = voted
+                        ? 'bg-teal-50 text-[#0D9488] border-teal-200 ring-1 ring-teal-200/60'
+                        : 'bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-[#0F2942] border-slate-200';
+
+                    return `
+                        <div class="bg-white/85 hover:bg-white rounded-xl border border-slate-200/80 hover:border-slate-300/90 p-4 flex flex-col justify-between gap-3.5 transition">
+                            <div class="flex items-start gap-3.5">
+                                ${thumbHtml(tool, false)}
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <h4 class="text-sm sm:text-[15px] font-bold text-slate-700 leading-snug">
+                                            ${tool.title}
+                                        </h4>
+                                        <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500">
+                                            即將推出
+                                        </span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 font-medium mt-0.5">${tool.en}</p>
+                                    <p class="text-xs sm:text-[13px] text-slate-500 mt-1.5 leading-relaxed">${tool.desc}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between pt-2.5 border-t border-slate-100/90">
+                                <span class="text-[11px] text-slate-400 font-medium">投票排優先開發</span>
+                                <button type="button" onclick="toggleVote('${tool.id}')"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition ${btnStyle}">
+                                    <span>${voted ? '✓ 已許願' : '👍 許願'}</span>
+                                    <span class="font-bold tabular-nums">${count}</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                const countBadge = catLiveCount > 0
+                    ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-xs font-bold text-[#0D9488] shrink-0">
+                           <span class="w-1.5 h-1.5 rounded-full bg-[#0D9488]"></span>
+                           ${catLiveCount} / ${matchedTools.length} 可用
+                       </span>`
+                    : `<span class="inline-flex items-center px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-600 shrink-0">
+                           ${matchedTools.length} 項工具
+                       </span>`;
+
+                return `
+                    <section id="${cat.anchor}" class="section-anchor bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <!-- Category Header -->
+                        <div class="px-5 py-4 bg-white border-b border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5" style="border-left: 4px solid ${cat.accent};">
+                            <div class="flex items-center gap-3">
+                                <span class="px-2.5 py-1 rounded-lg text-white text-xs font-extrabold tracking-wider shrink-0 shadow-sm" style="background-color: ${cat.accent};">
+                                    ${cat.num}
+                                </span>
+                                <span class="text-xl shrink-0">${cat.icon}</span>
+                                <div>
+                                    <h3 class="text-base sm:text-lg font-extrabold text-[#0F2942] leading-tight">
+                                        ${cat.title}
+                                        <span class="text-xs sm:text-sm font-semibold text-slate-400 ml-1.5">${cat.en}</span>
+                                    </h3>
+                                    <p class="text-xs text-slate-500 mt-0.5">${cat.subtitle}</p>
+                                </div>
+                            </div>
+                            <div class="self-start sm:self-auto">
+                                ${countBadge}
+                            </div>
+                        </div>
+
+                        <!-- 2-Column Responsive Tool Grid -->
+                        <div class="p-4 sm:p-5 bg-slate-50/60 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                            ${cardsHtml}
+                        </div>
+                    </section>
+                `;
+            }).join('');
+
+            if (totalVisibleTools === 0) {
+                categoriesContainer.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                resultSummary.textContent = '找不到相符工具';
+            } else {
+                emptyState.classList.add('hidden');
+                categoriesContainer.innerHTML = sectionsHtml;
+                resultSummary.textContent = `顯示 ${totalVisibleSections} 大職能 · 共 ${totalVisibleTools} 項工具（${liveCount} 項立即可用）`;
+            }
+        }
+
+        function resetAllFilters() {
+            searchInput.value = '';
+            activeFilter = 'all';
+            clearSearchBtn.classList.add('hidden');
+            clearSearchBtn.classList.remove('flex');
+            searchShortcutHint.classList.remove('hidden');
+            updateFilterButtons();
+            renderDirectory();
+            searchInput.focus();
+        }
+
+        // ==================== EVENT LISTENERS ====================
+        searchInput.addEventListener('input', () => {
+            const hasVal = searchInput.value.trim().length > 0;
+            clearSearchBtn.classList.toggle('hidden', !hasVal);
+            clearSearchBtn.classList.toggle('flex', hasVal);
+            searchShortcutHint.classList.toggle('hidden', hasVal);
+            renderDirectory();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            clearSearchBtn.classList.remove('flex');
+            searchShortcutHint.classList.remove('hidden');
+            renderDirectory();
+            searchInput.focus();
+        });
+
+        resetSearchBtn.addEventListener('click', resetAllFilters);
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeFilter = btn.dataset.filter;
+                updateFilterButtons();
+                renderDirectory();
+            });
+        });
+
+        // Keyboard shortcut: press "/" to focus search, "Escape" to clear
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '/' && document.activeElement !== searchInput && !e.metaKey && !e.ctrlKey && !e.altKey) {
+                e.preventDefault();
+                searchInput.focus();
+            } else if (e.key === 'Escape' && document.activeElement === searchInput) {
+                if (searchInput.value) {
+                    clearSearchBtn.click();
+                } else {
+                    searchInput.blur();
+                }
+            }
+        });
+
+        // ==================== INITIAL RENDER ====================
+        renderFeaturedLiveTools();
+        updateFilterButtons();
+        renderDirectory();
+    </script>
+</body>
+</html>
