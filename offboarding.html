@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>員工離職（Offboarding）互動 Checklist ｜ HR Buddy HK ｜ HR 好拍檔</title>
+    <meta name="description" content="香港員工離職互動清單：輸入 Last Day 自動推算 IR56F/IR56G 報稅死線、7 日出糧死線及強積金終止受僱通知，涵蓋 IT 權限回收與跨部門交接，支援 .ics 匯出。100% 本地運算。">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="assets/brand.js"></script>
+</head>
+<body class="bg-[#F8FAFC] text-slate-700 antialiased min-h-screen flex flex-col">
+
+    <header data-hrb-header></header>
+
+    <main class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
+
+        <!-- ==================== 頁面標題 ==================== -->
+        <section class="print-break-avoid">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-[#0D9488] text-xs font-bold mb-3">
+                <span>02</span><span>招聘及入離職</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0F2942] tracking-tight">員工離職（Offboarding）互動 Checklist</h1>
+            <p class="text-sm text-slate-400 font-medium mt-1">HK Employee Offboarding Checklist & Statutory Compliance Tracker</p>
+            <p class="text-sm sm:text-base text-slate-600 mt-3 max-w-3xl leading-relaxed">
+                輸入離職員工之 Last Day 及離港狀態，自動切換 <strong>IR56F / IR56G</strong> 稅務申報要求，推算 7 日最後出糧死線及強積金終止受僱日，並追蹤 IT、行政、薪酬及部門交接進度。
+            </p>
+        </section>
+
+        <!-- ==================== 主體：左設定、右死線與清單 ==================== -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- 左側：離職員工設定卡 -->
+            <section class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5 no-print">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-extrabold text-[#0F2942]">離職個案設定</h2>
+                    <button type="button" id="resetBtn" class="text-xs font-semibold text-slate-400 hover:text-rose-600 transition">
+                        清除資料／重設
+                    </button>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label for="empName" class="block text-sm font-semibold text-slate-700 mb-1.5">員工姓名 <span class="text-xs font-normal text-slate-400">（選填，僅存於本機）</span></label>
+                        <input type="text" id="empName" placeholder="例如：Wong Siu Ming (Amy)"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:border-[#0D9488] text-sm">
+                    </div>
+
+                    <div>
+                        <label for="empRole" class="block text-sm font-semibold text-slate-700 mb-1.5">職位／部門 <span class="text-xs font-normal text-slate-400">（選填）</span></label>
+                        <input type="text" id="empRole" placeholder="例如：Finance Manager · Finance"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:border-[#0D9488] text-sm">
+                    </div>
+
+                    <div>
+                        <label for="lastDay" class="block text-sm font-semibold text-slate-700 mb-1.5">合約最後受僱日 (Last Day) <span class="text-rose-500">*</span></label>
+                        <input type="date" id="lastDay"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:border-[#0D9488] text-sm">
+                    </div>
+
+                    <div>
+                        <label for="departureType" class="block text-sm font-semibold text-slate-700 mb-1.5">離職後去向（決定 IR56F / IR56G）</label>
+                        <select id="departureType"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:border-[#0D9488] text-sm">
+                            <option value="local" selected>留港發展（一般離職 → 提交 IR56F）</option>
+                            <option value="leaving_hk">即將離港（移民／外派 → 提交 IR56G＋扣留款項）</option>
+                        </select>
+                    </div>
+
+                    <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-[#0D9488]/50 transition">
+                        <input type="checkbox" id="needSpLsp" class="mt-0.5 w-4 h-4 rounded text-[#0D9488] focus:ring-[#0D9488] border-slate-300">
+                        <span class="text-xs text-slate-600 leading-relaxed">
+                            <strong class="text-slate-800 block">涉及遣散費／長期服務金 (SP / LSP)</strong>
+                            自動加入轉制日（2025年5月1日）前後分段計算及強積金對沖核對項目
+                        </span>
+                    </label>
+                </div>
+
+                <!-- 快捷匯出操作 -->
+                <div class="pt-4 border-t border-slate-100 space-y-2.5">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">快捷匯出及分享</p>
+                    <button type="button" id="icsBtn"
+                        class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F2942] hover:bg-[#0D9488] text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+                        <span>📅</span><span>匯出離職法定死線 (.ics)</span>
+                    </button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="mailtoBtn"
+                            class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:border-[#0D9488] hover:text-[#0D9488] text-xs font-semibold text-slate-700 transition">
+                            ✉️ 電郵摘要
+                        </button>
+                        <button type="button" id="copyBtn"
+                            class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:border-[#0D9488] hover:text-[#0D9488] text-xs font-semibold text-slate-700 transition">
+                            📋 複製清單
+                        </button>
+                    </div>
+                    <button type="button" id="printBtn"
+                        class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-[#0D9488] text-xs font-semibold transition">
+                        🖨️ 列印／儲存 PDF 存檔
+                    </button>
+                </div>
+            </section>
+
+            <!-- 右側：法定死線總覽 + 互動清單 -->
+            <div class="lg:col-span-8 space-y-6">
+
+                <!-- 列印用抬頭 -->
+                <div id="printHeader" class="hidden print:block bg-white border border-slate-300 rounded-xl p-4 mb-4">
+                    <h2 class="text-lg font-extrabold text-[#0F2942]">員工離職跟進紀錄 (Offboarding Checklist)</h2>
+                    <p id="printMeta" class="text-xs text-slate-600 mt-1"></p>
+                </div>
+
+                <!-- IR56G 特別合規警示（僅選擇離港時顯示） -->
+                <div id="ir56gBanner" class="hidden rounded-2xl bg-amber-50 border border-amber-300/90 p-4 sm:p-5 text-xs sm:text-sm text-amber-900 space-y-1.5 print-break-avoid">
+                    <div class="font-extrabold flex items-center gap-2 text-amber-950">
+                        <span>⚠️</span><span>IR56G 離港清稅特別提醒（《稅務條例》第 52(6)-(7) 條）</span>
+                    </div>
+                    <p class="leading-relaxed">
+                        僱主必須於僱員離港前 <strong>1 個月</strong>向稅務局提交 <strong>IR56G</strong>（一式兩份，並給予僱員一份副本），並由提交日起<strong>扣留所有應付予該僱員之款項（包括最後薪金、花紅、代通知金等）為期 1 個月</strong>，或直至收到稅務局發出之<strong>「同意釋款書 (Letter of Release)」</strong>後方可發放。
+                    </p>
+                </div>
+
+                <!-- 三大法定死線卡片 -->
+                <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 print-break-avoid">
+                    <div id="taxCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="taxBadge" class="px-2 py-0.5 rounded-md bg-teal-50 text-[#0D9488] text-[11px] font-bold">稅務局 IR56F</span>
+                            <span id="taxStatus" class="text-[11px] font-semibold text-slate-400"></span>
+                        </div>
+                        <div id="taxDate" class="text-base sm:text-lg font-extrabold text-[#0F2942]">—</div>
+                        <p id="taxHint" class="text-xs text-slate-500 leading-snug">離職前 1 個月內提交 IR56F</p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2 py-0.5 rounded-md bg-navy-800/10 text-[#0F2942] text-[11px] font-bold">7 日最後出糧</span>
+                            <span id="payStatus" class="text-[11px] font-semibold text-slate-400"></span>
+                        </div>
+                        <div id="payDate" class="text-base sm:text-lg font-extrabold text-[#0F2942]">—</div>
+                        <p id="payHint" class="text-xs text-slate-500 leading-snug">《僱傭條例》第 25 條：終止後 7 日內</p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">強積金終止通知</span>
+                            <span id="mpfStatus" class="text-[11px] font-semibold text-slate-400"></span>
+                        </div>
+                        <div id="mpfDate" class="text-base sm:text-lg font-extrabold text-[#0F2942]">—</div>
+                        <p class="text-xs text-slate-500 leading-snug">離職翌月 10 號供款日或之前通知受託人</p>
+                    </div>
+                </section>
+
+                <!-- 進度條與篩選列 -->
+                <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-extrabold text-[#0F2942]">離職交接互動清單</h2>
+                            <p id="progressText" class="text-xs text-slate-500 mt-0.5">已完成 0 / 0 項 (0%)</p>
+                        </div>
+                        <div class="flex items-center gap-2 no-print">
+                            <button type="button" id="checkAllBtn" class="text-xs font-semibold text-[#0D9488] hover:underline">全部剔選</button>
+                            <span class="text-slate-300">|</span>
+                            <button type="button" id="uncheckAllBtn" class="text-xs font-semibold text-slate-400 hover:text-slate-600">取消全選</button>
+                        </div>
+                    </div>
+
+                    <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                        <div id="progressBar" class="h-full bg-[#0D9488] rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+
+                    <!-- 部門 / 階段篩選 -->
+                    <div class="flex flex-wrap gap-2 pt-1 no-print" id="stageFilters">
+                        <button type="button" data-stage="all" class="stage-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0F2942] text-white transition">全部階段</button>
+                        <button type="button" data-stage="notice" class="stage-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">1. 收到通知</button>
+                        <button type="button" data-stage="pre" class="stage-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">2. 離職前交接</button>
+                        <button type="button" data-stage="lastday" class="stage-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">3. Last Day 當日</button>
+                        <button type="button" data-stage="post" class="stage-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">4. 離職後 7 日及跟進</button>
+                    </div>
+
+                    <!-- 清單容器 -->
+                    <div id="checklistContainer" class="space-y-5 pt-2"></div>
+
+                    <!-- 新增自訂項目 -->
+                    <form id="customItemForm" class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row gap-2 no-print">
+                        <input type="text" id="customItemInput" placeholder="新增公司專屬交接項目（例如：收回公司車匙、取消銀行授權簽署...）"
+                            class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D9488] text-xs sm:text-sm">
+                        <select id="customItemStage" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs sm:text-sm">
+                            <option value="notice">收到通知</option>
+                            <option value="pre" selected>離職前交接</option>
+                            <option value="lastday">Last Day 當日</option>
+                            <option value="post">離職後跟進</option>
+                        </select>
+                        <button type="submit"
+                            class="px-4 py-2 rounded-xl bg-[#0D9488] hover:bg-[#0F2942] text-white text-xs sm:text-sm font-bold transition shrink-0">
+                            + 新增項目
+                        </button>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer data-hrb-footer data-disclaimer="legal"></footer>
+
+    <script>
+        (function () {
+            'use strict';
+            const $ = id => document.getElementById(id);
+            const store = HRB.store('offboarding');
+
+            const STAGE_META = {
+                notice: { title: '第一階段：收到辭職信／發出終止通知時', badge: 'bg-sky-50 text-sky-700 border-sky-200' },
+                pre: { title: '第二階段：離職前 1 至 2 星期（部門交接與報稅）', badge: 'bg-teal-50 text-[#0D9488] border-teal-200' },
+                lastday: { title: '第三階段：Last Day 當日（資產回收與權限停用）', badge: 'bg-amber-50 text-amber-800 border-amber-200' },
+                post: { title: '第四階段：離職後 7 日內及後續合規', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200' }
+            };
+
+            const BASE_ITEMS = [
+                // 1. 收到通知
+                { id: 'n1', stage: 'notice', owner: 'HR', statutory: false, title: '書面確認收到辭職信及核對合約 Last Day', desc: '發出正式離職確認信 (Acceptance of Resignation)，列明合約最後受僱日及實際最後返工日。' },
+                { id: 'n2', stage: 'notice', owner: 'HR / Manager', statutory: false, title: '確認未放年假 (Annual Leave) 結餘及清假安排', desc: '留意《僱傭條例》第 6(2A) 條：法定年假不能抵銷通知期；未放年假須於最後工資折現。' },
+                { id: 'n3', stage: 'notice', owner: 'HR', statutory: false, title: '確認員工是否即將離港（區分 IR56F / IR56G）', desc: '向員工書面確認離職後會否離開香港超過 1 個月，以決定報稅表格及是否須扣留款項。' },
+                { id: 'n4', stage: 'notice', owner: 'Line Manager', statutory: false, title: '制定工作交接清單 (Handover List) 及指定接任人', desc: '列出進行中項目、客戶聯絡、共享檔案位置及系統帳號交接日期。' },
+
+                // 2. 離職前交接
+                { id: 'p1', stage: 'pre', owner: 'HR / Payroll', statutory: true, title: '向稅務局提交 IR56F（離職前 1 個月）', desc: '適用於一般留港離職；可透過稅務局「稅務易 eTAX」電子提交並留存副本。', onlyLocal: true },
+                { id: 'p1g', stage: 'pre', owner: 'HR / Payroll', statutory: true, title: '向稅務局提交 IR56G（離港前 1 個月）並給予員工副本', desc: '適用於離港員工；提交後須扣留一切應付款項 1 個月或直至收到稅務局「同意釋款書 (Letter of Release)」。', onlyLeaving: true },
+                { id: 'p2', stage: 'pre', owner: 'HR', statutory: false, title: '預約及進行離職面談 (Exit Interview)', desc: '收集員工對團隊管理、薪酬福利及公司文化的客觀回饋，並整理成內部參考紀錄。' },
+                { id: 'p3', stage: 'pre', owner: 'HR', statutory: false, title: '預備工作證明信 (Reference Letter / Certificate of Employment)', desc: '核實受僱日期、最後職銜及員工確認內容，安排主管或 HR 簽署。' },
+                { id: 'p4', stage: 'pre', owner: 'Finance / Payroll', statutory: true, title: '核算最後一期薪金 (Final Payment) 及各項結算', desc: '包括當月按比例薪金、未放年假折現（713 條例 12 個月平均工資 ADW）、未報銷開支及按比例雙糧（如適用）。' },
+                { id: 'p4sp', stage: 'pre', owner: 'HR / Payroll', statutory: true, title: '核算遣散費／長期服務金 (SP / LSP) 及 2025年5月1日轉制分段', desc: '按 2025 年 5 月 1 日取消強積金「對沖」轉制日前後分段計算，並核對僱主強積金供款累算權益。', onlySpLsp: true },
+                { id: 'p5', stage: 'pre', owner: 'IT / Admin', statutory: false, title: '預約 Last Day 停用 IT 帳號、電郵轉發及收回設備', desc: '通知 IT 部門於 Last Day 下班時停用 Email、VPN、ERP、雲端硬碟及公司即時通訊群組。' },
+
+                // 3. Last Day 當日
+                { id: 'l1', stage: 'lastday', owner: 'IT', statutory: false, title: '收回手提電腦、電話、充電器、保安編碼器及軟件授權', desc: '檢查硬件狀況並要求員工於設備歸還表格簽收確認。' },
+                { id: 'l2', stage: 'lastday', owner: 'Admin', statutory: false, title: '收回職員證、大廈拍卡、辦公室鎖匙及公司信用卡', desc: '即時通知物業管理處或保安系統註銷出入權限。' },
+                { id: 'l3', stage: 'lastday', owner: 'Line Manager', statutory: false, title: '完成工作交接簽收及電郵自動回覆設定 (Out of Office)', desc: '確保所有客戶及內部查詢已轉介至指定同事。' },
+                { id: 'l4', stage: 'lastday', owner: 'IT', statutory: false, title: '於下班後即時停用公司電郵、系統登入及移除公司群組', desc: '保障公司資料保安及客戶私隱（PDPO 合規）。' },
+
+                // 4. 離職後 7 日及跟進
+                { id: 'a1', stage: 'post', owner: 'Finance / Payroll', statutory: true, title: '於離職後 7 日內發放最後薪金及出糧單 (Final Payment)', desc: '《僱傭條例》第 25 條規定須於合約終止後 7 日內支付（註：如屬 IR56G 離港個案，須待收到同意釋款書後方可發放）。' },
+                { id: 'a1g', stage: 'post', owner: 'Finance / Payroll', statutory: true, title: '收到稅務局「同意釋款書 (Letter of Release)」後發放扣留款項', desc: '留存同意釋款書副本於員工檔案，並向員工發出最終結算單。', onlyLeaving: true },
+                { id: 'a2', stage: 'post', owner: 'HR / Payroll', statutory: true, title: '於離職翌月 10 號或之前通知強積金 (MPF) 受託人終止受僱', desc: '連同最後一期強積金供款結算書提交終止受僱日期，避免被積金局追收附加費。' },
+                { id: 'a3', stage: 'post', owner: 'HR / Admin', statutory: false, title: '終止團體醫療保險、人壽保險及更新組織架構圖 (Org Chart)', desc: '通知保險經紀更新受保名單，並歸檔員工檔案（稅務及薪酬紀錄須保存最少 7 年）。' }
+            ];
+
+            // 支援由 lastday.html 傳入 ?lastday=YYYY-MM-DD
+            const params = new URLSearchParams(window.location.search);
+            const paramLastDay = params.get('lastday');
+            const defaultLastDay = HRB.toISODate(HRB.addMonths(new Date(), 1));
+
+            let state = store.get('state', {
+                empName: '',
+                empRole: '',
+                lastDay: defaultLastDay,
+                departureType: 'local',
+                needSpLsp: false,
+                checked: {},
+                customItems: [],
+                stageFilter: 'all'
+            });
+
+            if (paramLastDay && /^\d{4}-\d{2}-\d{2}$/.test(paramLastDay)) {
+                state.lastDay = paramLastDay;
+            }
+
+            function getVisibleItems() {
+                const isLeaving = state.departureType === 'leaving_hk';
+                const builtIn = BASE_ITEMS.filter(item => {
+                    if (item.onlyLocal && isLeaving) return false;
+                    if (item.onlyLeaving && !isLeaving) return false;
+                    if (item.onlySpLsp && !state.needSpLsp) return false;
+                    return true;
+                });
+                return [...builtIn, ...(state.customItems || [])];
+            }
+
+            function getDeadlines(lastDayDate) {
+                const taxDate = HRB.addMonths(lastDayDate, -1);
+                const payDate = HRB.addDays(lastDayDate, 7);
+                const mpfDate = new Date(lastDayDate.getFullYear(), lastDayDate.getMonth() + 1, 10);
+                return { taxDate, payDate, mpfDate };
+            }
+
+            function daysLeftLabel(targetDate) {
+                const today = new Date();
+                const diff = HRB.diffDays(new Date(today.getFullYear(), today.getMonth(), today.getDate()), targetDate);
+                if (diff < 0) return { text: `已過 ${Math.abs(diff)} 日`, cls: 'text-rose-600' };
+                if (diff === 0) return { text: '今日到期', cls: 'text-amber-600' };
+                if (diff <= 7) return { text: `尚餘 ${diff} 日`, cls: 'text-amber-600' };
+                return { text: `尚餘 ${diff} 日`, cls: 'text-[#0D9488]' };
+            }
+
+            function syncInputs() {
+                $('empName').value = state.empName || '';
+                $('empRole').value = state.empRole || '';
+                $('lastDay').value = state.lastDay || defaultLastDay;
+                $('departureType').value = state.departureType || 'local';
+                $('needSpLsp').checked = !!state.needSpLsp;
+
+                document.querySelectorAll('.stage-btn').forEach(btn => {
+                    const active = btn.dataset.stage === state.stageFilter;
+                    btn.className = active
+                        ? 'stage-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0F2942] text-white transition'
+                        : 'stage-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+                });
+            }
+
+            function render() {
+                store.set('state', state);
+                const lastDayDate = HRB.parseDate(state.lastDay) || HRB.parseDate(defaultLastDay);
+                const isLeaving = state.departureType === 'leaving_hk';
+                const { taxDate, payDate, mpfDate } = getDeadlines(lastDayDate);
+
+                // IR56G 警示卡
+                $('ir56gBanner').classList.toggle('hidden', !isLeaving);
+
+                // 更新 3 張死線卡
+                if (isLeaving) {
+                    $('taxCard').className = 'bg-amber-50/70 rounded-2xl border border-amber-300 shadow-sm p-4 space-y-1.5';
+                    $('taxBadge').className = 'px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-950 text-[11px] font-bold';
+                    $('taxBadge').textContent = '稅務局 IR56G (離港)';
+                    $('taxHint').textContent = '離港前 1 個月提交，並扣留款項待釋款書';
+                    $('payHint').textContent = '留意：IR56G 個案須待稅局同意釋款書方可發放';
+                } else {
+                    $('taxCard').className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-1.5';
+                    $('taxBadge').className = 'px-2 py-0.5 rounded-md bg-teal-50 text-[#0D9488] text-[11px] font-bold';
+                    $('taxBadge').textContent = '稅務局 IR56F';
+                    $('taxHint').textContent = '一般離職：離職前 1 個月提交 IR56F';
+                    $('payHint').textContent = '《僱傭條例》第 25 條：終止後 7 日內出糧';
+                }
+
+                $('taxDate').textContent = HRB.formatDate(taxDate, false);
+                $('payDate').textContent = HRB.formatDate(payDate, false);
+                $('mpfDate').textContent = HRB.formatDate(mpfDate, false);
+
+                const tStat = daysLeftLabel(taxDate);
+                $('taxStatus').textContent = tStat.text;
+                $('taxStatus').className = `text-[11px] font-bold ${tStat.cls}`;
+
+                const pStat = daysLeftLabel(payDate);
+                $('payStatus').textContent = pStat.text;
+                $('payStatus').className = `text-[11px] font-bold ${pStat.cls}`;
+
+                const mStat = daysLeftLabel(mpfDate);
+                $('mpfStatus').textContent = mStat.text;
+                $('mpfStatus').className = `text-[11px] font-bold ${mStat.cls}`;
+
+                // 列印抬頭
+                const who = [state.empName || '（未填寫姓名）', state.empRole].filter(Boolean).join(' · ');
+                $('printMeta').textContent = `員工：${who} ｜ Last Day：${HRB.formatDate(lastDayDate)} ｜ 報稅：${isLeaving ? 'IR56G（離港）' : 'IR56F（留港）'}`;
+
+                // 進度統計
+                const allItems = getVisibleItems();
+                const doneCount = allItems.filter(it => state.checked[it.id]).length;
+                const pct = allItems.length ? Math.round((doneCount / allItems.length) * 100) : 0;
+                $('progressText').textContent = `已完成 ${doneCount} / ${allItems.length} 項 (${pct}%)`;
+                $('progressBar').style.width = `${pct}%`;
+
+                // 分組渲染清單
+                const stagesToShow = state.stageFilter === 'all'
+                    ? ['notice', 'pre', 'lastday', 'post']
+                    : [state.stageFilter];
+
+                $('checklistContainer').innerHTML = stagesToShow.map(stageKey => {
+                    const items = allItems.filter(it => it.stage === stageKey);
+                    if (!items.length) return '';
+                    const meta = STAGE_META[stageKey];
+                    return `
+                        <div class="space-y-2.5 print-break-avoid">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${meta.badge}">${meta.title}</span>
+                            </div>
+                            <div class="space-y-2">
+                                ${items.map(item => {
+                                    const checked = !!state.checked[item.id];
+                                    return `
+                                        <div class="group flex items-start gap-3 p-3.5 rounded-xl border transition ${checked ? 'bg-slate-50/80 border-slate-200/80' : 'bg-white border-slate-200 hover:border-[#0D9488]/60'}">
+                                            <input type="checkbox" data-id="${HRB.escapeHTML(item.id)}" ${checked ? 'checked' : ''}
+                                                class="item-check mt-1 w-4 h-4 rounded text-[#0D9488] focus:ring-[#0D9488] border-slate-300 cursor-pointer shrink-0">
+                                            <div class="flex-1 min-w-0">
+                                                <div class="flex flex-wrap items-center gap-1.5">
+                                                    <span class="text-sm font-bold ${checked ? 'line-through text-slate-400' : 'text-[#0F2942]'}">${HRB.escapeHTML(item.title)}</span>
+                                                    ${item.statutory ? '<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200/80 text-[10px] font-bold">法定</span>' : ''}
+                                                    <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-semibold">${HRB.escapeHTML(item.owner || '自訂')}</span>
+                                                </div>
+                                                ${item.desc ? `<p class="text-xs mt-1 leading-relaxed ${checked ? 'text-slate-400' : 'text-slate-500'}">${HRB.escapeHTML(item.desc)}</p>` : ''}
+                                            </div>
+                                            ${item.custom ? `<button type="button" data-del="${HRB.escapeHTML(item.id)}" class="del-custom text-xs text-slate-300 hover:text-rose-500 transition no-print" title="刪除此項目">✕</button>` : ''}
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // ==================== 事件綁定 ====================
+            $('empName').addEventListener('input', e => { state.empName = e.target.value; render(); });
+            $('empRole').addEventListener('input', e => { state.empRole = e.target.value; render(); });
+            $('lastDay').addEventListener('change', e => { state.lastDay = e.target.value; render(); });
+            $('departureType').addEventListener('change', e => { state.departureType = e.target.value; render(); });
+            $('needSpLsp').addEventListener('change', e => { state.needSpLsp = e.target.checked; render(); });
+
+            $('checklistContainer').addEventListener('change', e => {
+                if (e.target.classList.contains('item-check')) {
+                    state.checked[e.target.dataset.id] = e.target.checked;
+                    render();
+                }
+            });
+
+            $('checklistContainer').addEventListener('click', e => {
+                if (e.target.classList.contains('del-custom')) {
+                    const id = e.target.dataset.del;
+                    state.customItems = (state.customItems || []).filter(it => it.id !== id);
+                    delete state.checked[id];
+                    render();
+                    HRB.toast('已刪除自訂項目');
+                }
+            });
+
+            document.querySelectorAll('.stage-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.stageFilter = btn.dataset.stage;
+                    syncInputs();
+                    render();
+                });
+            });
+
+            $('checkAllBtn').addEventListener('click', () => {
+                getVisibleItems().forEach(it => { state.checked[it.id] = true; });
+                render();
+            });
+            $('uncheckAllBtn').addEventListener('click', () => {
+                state.checked = {};
+                render();
+            });
+
+            $('customItemForm').addEventListener('submit', e => {
+                e.preventDefault();
+                const text = $('customItemInput').value.trim();
+                if (!text) return;
+                state.customItems = state.customItems || [];
+                state.customItems.push({
+                    id: 'c_' + Date.now(),
+                    stage: $('customItemStage').value,
+                    owner: '自訂',
+                    statutory: false,
+                    custom: true,
+                    title: text,
+                    desc: ''
+                });
+                $('customItemInput').value = '';
+                render();
+                HRB.toast('已新增自訂項目');
+            });
+
+            function buildSummaryText() {
+                const lastDayDate = HRB.parseDate(state.lastDay) || HRB.parseDate(defaultLastDay);
+                const { taxDate, payDate, mpfDate } = getDeadlines(lastDayDate);
+                const isLeaving = state.departureType === 'leaving_hk';
+                const who = [state.empName || '離職員工', state.empRole].filter(Boolean).join(' · ');
+                const items = getVisibleItems();
+                return [
+                    `【HR Buddy HK｜員工離職跟進摘要】`,
+                    `員工：${who}`,
+                    `合約最後受僱日 (Last Day)：${HRB.formatDate(lastDayDate)}`,
+                    `稅務申報 (${isLeaving ? 'IR56G 離港' : 'IR56F 一般離職'}) 死線：${HRB.formatDate(taxDate)}`,
+                    `法定 7 日最後出糧死線：${HRB.formatDate(payDate)}${isLeaving ? '（須待稅局同意釋款書）' : ''}`,
+                    `強積金終止受僱通知死線：${HRB.formatDate(mpfDate)}`,
+                    '',
+                    '離職 Checklist 進度：',
+                    ...items.map(it => `[${state.checked[it.id] ? 'x' : ' '}] (${it.owner}) ${it.title}`),
+                    '',
+                    HRB.DISCLAIMERS.legal
+                ].join('\n');
+            }
+
+            $('copyBtn').addEventListener('click', () => {
+                HRB.copyText(buildSummaryText(), '已複製離職 Checklist 摘要');
+            });
+
+            $('mailtoBtn').addEventListener('click', () => {
+                const who = state.empName ? `${state.empName} ` : '';
+                HRB.mailto({
+                    subject: `Offboarding Checklist 離職跟進提醒 — ${who}(Last Day: ${state.lastDay})`,
+                    body: buildSummaryText()
+                });
+            });
+
+            $('icsBtn').addEventListener('click', () => {
+                const lastDayDate = HRB.parseDate(state.lastDay) || HRB.parseDate(defaultLastDay);
+                const { taxDate, payDate, mpfDate } = getDeadlines(lastDayDate);
+                const isLeaving = state.departureType === 'leaving_hk';
+                const nameTag = state.empName ? `（${state.empName}）` : '';
+                HRB.downloadICS([
+                    {
+                        title: `提交稅務局 ${isLeaving ? 'IR56G（離港清稅）' : 'IR56F'}${nameTag}`,
+                        date: taxDate,
+                        description: isLeaving
+                            ? '離港前 1 個月提交 IR56G，並扣留應付款項 1 個月或直至收到同意釋款書。'
+                            : '離職前 1 個月提交 IR56F 予稅務局。'
+                    },
+                    {
+                        title: `員工 Last Day 交接與回收資產${nameTag}`,
+                        date: lastDayDate,
+                        description: '收回公司電腦、拍卡、停用 IT 權限及完成工作交接。'
+                    },
+                    {
+                        title: `法定 7 日最後出糧死線${nameTag}`,
+                        date: payDate,
+                        description: '根據《僱傭條例》第 25 條，於終止僱傭合約後 7 日內支付最後工資。'
+                    },
+                    {
+                        title: `強積金 (MPF) 終止受僱通知死線${nameTag}`,
+                        date: mpfDate,
+                        description: '於離職翌月 10 號供款日或之前通知強積金受託人終止受僱日期。'
+                    }
+                ], `offboarding-${state.lastDay}.ics`, { alarms: [7, 1] });
+            });
+
+            $('printBtn').addEventListener('click', HRB.print);
+
+            $('resetBtn').addEventListener('click', () => {
+                store.clear();
+                state = {
+                    empName: '',
+                    empRole: '',
+                    lastDay: defaultLastDay,
+                    departureType: 'local',
+                    needSpLsp: false,
+                    checked: {},
+                    customItems: [],
+                    stageFilter: 'all'
+                };
+                syncInputs();
+                render();
+                HRB.toast('已清除本機離職清單資料');
+            });
+
+            syncInputs();
+            render();
+        })();
+    </script>
+</body>
+</html>

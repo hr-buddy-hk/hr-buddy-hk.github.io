@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>通知期與 Last Day 推算器 ｜ HR Buddy HK ｜ HR 好拍檔</title>
+    <meta name="description" content="輸入遞信日與通知期，自動推算香港合約最後受僱日、實際最後上班日及 7 日出糧死線；支援逆推最遲遞信日，內置 2025–2027 年香港公眾假期。100% 本地運算。">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="assets/brand.js"></script>
+</head>
+<body class="bg-[#F8FAFC] text-slate-700 antialiased min-h-screen flex flex-col">
+
+    <header data-hrb-header></header>
+
+    <main class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
+
+        <!-- ==================== 頁面標題 ==================== -->
+        <section class="print-break-avoid">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-[#0D9488] text-xs font-bold mb-3">
+                <span>02</span><span>招聘及入離職</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0F2942] tracking-tight">通知期與 Last Day 推算器</h1>
+            <p class="text-sm text-slate-400 font-medium mt-1">Notice Period & Last Working Day Calculator (HK)</p>
+            <p class="text-sm sm:text-base text-slate-600 mt-3 max-w-3xl leading-relaxed">
+                依據香港《僱傭條例》通知期計算規則，自動推算合約最後受僱日、實際最後上班日及法定 7 日出糧死線；內置 2025–2027 年香港公眾假期及週末自動提示，並支援逆推最遲遞信日。
+            </p>
+        </section>
+
+        <!-- ==================== 主體：左輸入、右結果 ==================== -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- 左側：輸入設定卡 -->
+            <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5 no-print">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-extrabold text-[#0F2942]">計算模式與參數</h2>
+                    <button type="button" id="resetBtn" class="text-xs font-semibold text-slate-400 hover:text-rose-600 transition">
+                        重設
+                    </button>
+                </div>
+
+                <!-- 模式切換 Tab -->
+                <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200/80" role="tablist">
+                    <button type="button" id="tabForward" role="tab" aria-selected="true"
+                        class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-[#0F2942] text-white shadow-sm">
+                        順推 Last Day
+                    </button>
+                    <button type="button" id="tabReverse" role="tab" aria-selected="false"
+                        class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-[#0F2942]">
+                        逆推最遲遞信日
+                    </button>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- 基準日期 -->
+                    <div>
+                        <label for="baseDate" id="baseDateLabel" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            遞信／通知日期 (Notice Date) <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="date" id="baseDate"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:border-[#0D9488] text-sm">
+                        <p id="baseDateHint" class="text-xs text-slate-400 mt-1">一般以僱員正式書面遞交辭職信或公司發出解僱通知當日起計。</p>
+                    </div>
+
+                    <!-- 通知期預設快選 -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">合約通知期 (Notice Period) <span class="text-rose-500">*</span></label>
+                        <div class="grid grid-cols-3 gap-2 mb-2.5" id="presetBtns">
+                            <button type="button" data-val="7" data-unit="days"
+                                class="preset-btn px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:border-[#0D9488] hover:text-[#0D9488] transition">
+                                7 日（試用期）
+                            </button>
+                            <button type="button" data-val="14" data-unit="days"
+                                class="preset-btn px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:border-[#0D9488] hover:text-[#0D9488] transition">
+                                14 日
+                            </button>
+                            <button type="button" data-val="1" data-unit="months"
+                                class="preset-btn px-2.5 py-2 rounded-xl border border-[#0D9488] bg-teal-50 text-xs font-bold text-[#0D9488] transition">
+                                1 個月
+                            </button>
+                            <button type="button" data-val="2" data-unit="months"
+                                class="preset-btn px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:border-[#0D9488] hover:text-[#0D9488] transition">
+                                2 個月
+                            </button>
+                            <button type="button" data-val="3" data-unit="months"
+                                class="preset-btn px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:border-[#0D9488] hover:text-[#0D9488] transition">
+                                3 個月
+                            </button>
+                            <button type="button" data-val="30" data-unit="days"
+                                class="preset-btn px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:border-[#0D9488] hover:text-[#0D9488] transition">
+                                30 日
+                            </button>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <input type="number" id="noticeValue" min="1" max="365" value="1"
+                                class="w-28 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:border-[#0D9488] text-sm font-semibold">
+                            <select id="noticeUnit"
+                                class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:border-[#0D9488] text-sm">
+                                <option value="months" selected>個曆月 (Calendar Month)</option>
+                                <option value="days">個曆日 (Calendar Day)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 週休模式 -->
+                    <div>
+                        <label for="workWeek" class="block text-sm font-semibold text-slate-700 mb-1.5">每週工作模式（用於推算最後返工日）</label>
+                        <select id="workWeek"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:border-[#0D9488] text-sm">
+                            <option value="5day" selected>五天工作制（星期六、日及公眾假期休息）</option>
+                            <option value="5.5day">五天半／長短週（僅星期日及公眾假期視為全日休息）</option>
+                            <option value="shift">輪班制（只標示公眾假期，不自動提前）</option>
+                        </select>
+                    </div>
+
+                    <!-- 進階選項：協定批核假期（僅順推顯示） -->
+                    <div id="alWrapper" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="approvedLeaveDays" class="text-xs font-bold text-slate-700">
+                                經雙方協定清假之工作日數 <span class="font-normal text-slate-400">（選填）</span>
+                            </label>
+                            <input type="number" id="approvedLeaveDays" min="0" max="60" value="0"
+                                class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 text-xs font-semibold text-right focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
+                        </div>
+                        <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200/80 rounded-lg px-2.5 py-1.5 leading-relaxed">
+                            <strong>⚠️ 法例提示：</strong>根據香港《僱傭條例》第 6(2A) 條，<strong>法定年假不得計算在終止僱傭合約所需通知期內</strong>。此欄只適用於經僱主批准之額外合約年假／補假，用於推算「最後實際回辦公室日期」，合約最後受僱日維持不變。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 快捷操作 -->
+                <div class="pt-4 border-t border-slate-100 space-y-2.5">
+                    <button type="button" id="icsBtn"
+                        class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F2942] hover:bg-[#0D9488] text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+                        <span>📅</span><span>匯出 Last Day 及 7 日出糧死線 (.ics)</span>
+                    </button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="copyBtn"
+                            class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:border-[#0D9488] hover:text-[#0D9488] text-xs font-semibold text-slate-700 transition">
+                            📋 複製計算摘要
+                        </button>
+                        <button type="button" id="printBtn"
+                            class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-[#0D9488] text-xs font-semibold transition">
+                            🖨️ 列印／PDF
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 右側：結果卡片與詳細拆解 -->
+            <div class="lg:col-span-7 space-y-5">
+
+                <!-- 主結果 Highlight 卡 -->
+                <section class="bg-[#0F2942] text-white rounded-2xl p-6 sm:p-7 shadow-md relative overflow-hidden print-break-avoid">
+                    <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-teal-400/10 pointer-events-none"></div>
+                    <div class="relative z-10 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span id="primaryBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-400/20 text-teal-200 text-xs font-bold">
+                                合約最後受僱日 (Last Day of Employment)
+                            </span>
+                            <span id="totalDaysBadge" class="text-xs font-semibold text-slate-300"></span>
+                        </div>
+
+                        <div>
+                            <div id="primaryDate" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                                —
+                            </div>
+                            <div id="primaryDateEn" class="text-sm text-teal-200/90 font-medium mt-1"></div>
+                        </div>
+
+                        <!-- 週末或公眾假期警告 -->
+                        <div id="holidayAlert" class="hidden rounded-xl bg-amber-400/15 border border-amber-300/40 px-4 py-3 text-xs sm:text-sm text-amber-100 leading-relaxed">
+                        </div>
+
+                        <!-- 副結果三格 -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                            <div class="rounded-xl bg-white/10 border border-white/10 p-3.5">
+                                <div id="sub1Label" class="text-[11px] font-semibold text-slate-300">實際最後返工日</div>
+                                <div id="sub1Value" class="text-sm sm:text-base font-extrabold text-white mt-1">—</div>
+                                <div id="sub1Hint" class="text-[11px] text-teal-200/80 mt-0.5"></div>
+                            </div>
+                            <div class="rounded-xl bg-white/10 border border-white/10 p-3.5">
+                                <div id="sub2Label" class="text-[11px] font-semibold text-slate-300">法定 7 日出糧死線</div>
+                                <div id="sub2Value" class="text-sm sm:text-base font-extrabold text-white mt-1">—</div>
+                                <div id="sub2Hint" class="text-[11px] text-teal-200/80 mt-0.5">《僱傭條例》第 25 條</div>
+                            </div>
+                            <div class="rounded-xl bg-white/10 border border-white/10 p-3.5">
+                                <div id="sub3Label" class="text-[11px] font-semibold text-slate-300">IR56F 報稅死線</div>
+                                <div id="sub3Value" class="text-sm sm:text-base font-extrabold text-white mt-1">—</div>
+                                <div id="sub3Hint" class="text-[11px] text-teal-200/80 mt-0.5">離職前 1 個月提交</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 計算步驟說明 -->
+                <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4 print-break-avoid">
+                    <h2 class="text-base font-extrabold text-[#0F2942] flex items-center gap-2">
+                        <span class="w-2 h-5 rounded-full bg-[#0D9488]"></span>
+                        計算步驟與條例依據
+                    </h2>
+                    <ol id="stepsList" class="space-y-2.5 text-sm text-slate-600"></ol>
+                </section>
+
+                <!-- 通知期內香港公眾假期 -->
+                <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4 print-break-avoid">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-base font-extrabold text-[#0F2942] flex items-center gap-2">
+                            <span class="w-2 h-5 rounded-full bg-[#0D9488]"></span>
+                            通知期內的香港公眾假期
+                        </h2>
+                        <span id="holidayCountBadge" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">0 日</span>
+                    </div>
+                    <div id="holidaysList" class="space-y-2 text-sm"></div>
+                </section>
+
+                <!-- 下一步銜接卡片 -->
+                <section class="rounded-2xl bg-teal-50/70 border border-teal-200/80 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+                    <div>
+                        <p class="text-sm font-extrabold text-[#0F2942]">確認 Last Day 後，開始安排交接？</p>
+                        <p class="text-xs text-slate-600 mt-0.5">直接前往「員工離職（Offboarding）互動 Checklist」追蹤 IR56F/G、7 日出糧及部門交接。</p>
+                    </div>
+                    <a id="toOffboardingLink" href="offboarding.html"
+                        class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0D9488] hover:bg-[#0F2942] text-white text-xs sm:text-sm font-bold transition shrink-0">
+                        <span>前往離職 Checklist</span><span>→</span>
+                    </a>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <footer data-hrb-footer data-disclaimer="legal"></footer>
+
+    <script>
+        (function () {
+            'use strict';
+            const $ = id => document.getElementById(id);
+            const store = HRB.store('lastday');
+
+            // ==================== 香港公眾假期 (2025 - 2027) ====================
+            const HK_HOLIDAYS = {
+                // 2025
+                '2025-01-01': '元旦',
+                '2025-01-29': '農曆年初一',
+                '2025-01-30': '農曆年初二',
+                '2025-01-31': '農曆年初三',
+                '2025-04-04': '清明節',
+                '2025-04-18': '耶穌受難節',
+                '2025-04-19': '耶穌受難節翌日',
+                '2025-04-21': '復活節星期一',
+                '2025-05-01': '勞動節',
+                '2025-05-05': '佛誕',
+                '2025-05-31': '端午節',
+                '2025-07-01': '香港特別行政區成立紀念日',
+                '2025-10-01': '國慶日',
+                '2025-10-07': '中秋節翌日',
+                '2025-10-29': '重陽節',
+                '2025-12-25': '聖誕節',
+                '2025-12-26': '聖誕節後第一個周日',
+                // 2026
+                '2026-01-01': '元旦',
+                '2026-02-17': '農曆年初一',
+                '2026-02-18': '農曆年初二',
+                '2026-02-19': '農曆年初三',
+                '2026-04-03': '耶穌受難節',
+                '2026-04-04': '耶穌受難節翌日',
+                '2026-04-06': '清明節翌日',
+                '2026-04-07': '復活節星期一翌日',
+                '2026-05-01': '勞動節',
+                '2026-05-25': '佛誕翌日',
+                '2026-06-19': '端午節',
+                '2026-07-01': '香港特別行政區成立紀念日',
+                '2026-09-26': '中秋節翌日',
+                '2026-10-01': '國慶日',
+                '2026-10-19': '重陽節翌日',
+                '2026-12-25': '聖誕節',
+                '2026-12-26': '聖誕節後第一個周日',
+                // 2027
+                '2027-01-01': '元旦',
+                '2027-02-06': '農曆年初一',
+                '2027-02-08': '農曆年初三',
+                '2027-02-09': '農曆年初四',
+                '2027-03-26': '耶穌受難節',
+                '2027-03-27': '耶穌受難節翌日',
+                '2027-03-29': '復活節星期一',
+                '2027-04-05': '清明節',
+                '2027-05-01': '勞動節',
+                '2027-05-13': '佛誕',
+                '2027-06-09': '端午節',
+                '2027-07-01': '香港特別行政區成立紀念日',
+                '2027-09-16': '中秋節翌日',
+                '2027-10-01': '國慶日',
+                '2027-10-08': '重陽節',
+                '2027-12-25': '聖誕節',
+                '2027-12-27': '聖誕節後第一個周日'
+            };
+
+            function getHolidayName(date) {
+                return HK_HOLIDAYS[HRB.toISODate(date)] || null;
+            }
+
+            function isNonWorkingDay(date, workWeek) {
+                const hol = getHolidayName(date);
+                if (hol) return { nonWork: true, reason: `公眾假期（${hol}）` };
+                const day = date.getDay();
+                if (workWeek === '5day' && (day === 0 || day === 6)) {
+                    return { nonWork: true, reason: day === 6 ? '星期六' : '星期日' };
+                }
+                if (workWeek === '5.5day' && day === 0) {
+                    return { nonWork: true, reason: '星期日' };
+                }
+                return { nonWork: false, reason: '' };
+            }
+
+            function previousWorkingDay(date, workWeek) {
+                let d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+                for (let i = 0; i < 14; i++) {
+                    if (!isNonWorkingDay(d, workWeek).nonWork) return d;
+                    d = HRB.addDays(d, -1);
+                }
+                return d;
+            }
+
+            function subtractWorkingDays(date, n, workWeek) {
+                let d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+                let remaining = n;
+                let guard = 0;
+                while (remaining > 0 && guard < 180) {
+                    d = HRB.addDays(d, -1);
+                    if (!isNonWorkingDay(d, workWeek).nonWork) {
+                        remaining--;
+                    }
+                    guard++;
+                }
+                return d;
+            }
+
+            /**
+             * 香港《僱傭條例》曆月通知期順推規則：
+             * - 由通知日計至下 N 個月之「同一日之前一日」；
+             * - 若該目標月份無對應日期（例：1 月 31 日遞信，1 個月通知期），則至該月最後一日（2 月 28/29 日）。
+             */
+            function forwardMonths(noticeDate, months) {
+                const targetMonthStart = new Date(noticeDate.getFullYear(), noticeDate.getMonth() + months, 1);
+                const lastDayOfTargetMonth = new Date(targetMonthStart.getFullYear(), targetMonthStart.getMonth() + 1, 0).getDate();
+                if (noticeDate.getDate() > lastDayOfTargetMonth) {
+                    return new Date(targetMonthStart.getFullYear(), targetMonthStart.getMonth(), lastDayOfTargetMonth);
+                }
+                const corresponding = new Date(targetMonthStart.getFullYear(), targetMonthStart.getMonth(), noticeDate.getDate());
+                return HRB.addDays(corresponding, -1);
+            }
+
+            /**
+             * 逆推最遲遞信日：給定目標 Last Day，反推最遲何日遞信
+             */
+            function reverseMonths(targetLastDay, months) {
+                const nextDay = HRB.addDays(targetLastDay, 1);
+                const prevMonthStart = new Date(nextDay.getFullYear(), nextDay.getMonth() - months, 1);
+                const lastDayOfPrevMonth = new Date(prevMonthStart.getFullYear(), prevMonthStart.getMonth() + 1, 0).getDate();
+                return new Date(prevMonthStart.getFullYear(), prevMonthStart.getMonth(), Math.min(nextDay.getDate(), lastDayOfPrevMonth));
+            }
+
+            // ==================== 狀態管理 ====================
+            const todayISO = HRB.toISODate(new Date());
+            let state = store.get('state', {
+                mode: 'forward', // 'forward' | 'reverse'
+                baseDate: todayISO,
+                noticeValue: 1,
+                noticeUnit: 'months',
+                workWeek: '5day',
+                approvedLeaveDays: 0
+            });
+
+            let lastResult = null;
+
+            function syncInputsFromState() {
+                $('baseDate').value = state.baseDate || todayISO;
+                $('noticeValue').value = state.noticeValue || 1;
+                $('noticeUnit').value = state.noticeUnit || 'months';
+                $('workWeek').value = state.workWeek || '5day';
+                $('approvedLeaveDays').value = state.approvedLeaveDays || 0;
+
+                const isForward = state.mode === 'forward';
+                $('tabForward').className = isForward
+                    ? 'px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-[#0F2942] text-white shadow-sm'
+                    : 'px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-[#0F2942]';
+                $('tabReverse').className = !isForward
+                    ? 'px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-[#0F2942] text-white shadow-sm'
+                    : 'px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-[#0F2942]';
+                $('tabForward').setAttribute('aria-selected', String(isForward));
+                $('tabReverse').setAttribute('aria-selected', String(!isForward));
+
+                $('baseDateLabel').innerHTML = isForward
+                    ? '遞信／通知日期 (Notice Date) <span class="text-rose-500">*</span>'
+                    : '目標最後受僱日 (Target Last Day) <span class="text-rose-500">*</span>';
+                $('baseDateHint').textContent = isForward
+                    ? '一般以僱員正式書面遞交辭職信或公司發出解僱通知當日起計。'
+                    : '輸入希望離職的最後合約受僱日，系統將反推最遲遞信日期。';
+                $('alWrapper').classList.toggle('hidden', !isForward);
+
+                // 高亮快選按鈕
+                document.querySelectorAll('.preset-btn').forEach(btn => {
+                    const match = Number(btn.dataset.val) === Number(state.noticeValue) && btn.dataset.unit === state.noticeUnit;
+                    btn.className = match
+                        ? 'preset-btn px-2.5 py-2 rounded-xl border border-[#0D9488] bg-teal-50 text-xs font-bold text-[#0D9488] transition'
+                        : 'preset-btn px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:border-[#0D9488] hover:text-[#0D9488] transition';
+                });
+            }
+
+            function render() {
+                store.set('state', state);
+                const baseDate = HRB.parseDate(state.baseDate);
+                const val = Math.max(1, Math.min(365, parseInt(state.noticeValue, 10) || 1));
+                const unit = state.noticeUnit;
+                const workWeek = state.workWeek;
+                const alDays = state.mode === 'forward' ? Math.max(0, Math.min(60, parseInt(state.approvedLeaveDays, 10) || 0)) : 0;
+
+                if (!baseDate) return;
+
+                let noticeDate, lastDay;
+                const steps = [];
+
+                if (state.mode === 'forward') {
+                    noticeDate = baseDate;
+                    if (unit === 'months') {
+                        lastDay = forwardMonths(noticeDate, val);
+                        steps.push(`遞信／通知日期：${HRB.formatDate(noticeDate)}`);
+                        steps.push(`通知期為 ${val} 個曆月：按香港《僱傭條例》規定，由通知日起計至第 ${val} 個月對應日期之前一日（若該月無對應日期，則為該月最後一日）。`);
+                        steps.push(`合約最後受僱日 (Last Day of Employment)：${HRB.formatDate(lastDay)}`);
+                    } else {
+                        lastDay = HRB.addDays(noticeDate, val - 1);
+                        steps.push(`遞信／通知日期：${HRB.formatDate(noticeDate)}`);
+                        steps.push(`通知期為 ${val} 個曆日（由遞信當日起計，包含通知當日）：${HRB.formatDate(noticeDate)} + ${val - 1} 日。`);
+                        steps.push(`合約最後受僱日 (Last Day of Employment)：${HRB.formatDate(lastDay)}`);
+                    }
+                } else {
+                    lastDay = baseDate;
+                    if (unit === 'months') {
+                        noticeDate = reverseMonths(lastDay, val);
+                        steps.push(`目標最後受僱日：${HRB.formatDate(lastDay)}`);
+                        steps.push(`通知期為 ${val} 個曆月：由目標最後受僱日之翌日反推 ${val} 個曆月，最遲須於 ${HRB.formatDate(noticeDate)} 遞信／發出通知。`);
+                    } else {
+                        noticeDate = HRB.addDays(lastDay, -(val - 1));
+                        steps.push(`目標最後受僱日：${HRB.formatDate(lastDay)}`);
+                        steps.push(`通知期為 ${val} 個曆日：最遲須於 ${HRB.formatDate(noticeDate)} 遞信／發出通知。`);
+                    }
+                }
+
+                const totalCalDays = HRB.diffDays(noticeDate, lastDay) + 1;
+                const lastDayCheck = isNonWorkingDay(lastDay, workWeek);
+                const noticeDayCheck = isNonWorkingDay(noticeDate, workWeek);
+
+                // 實際最後返工日
+                let lastWorkingDay = lastDayCheck.nonWork ? previousWorkingDay(lastDay, workWeek) : lastDay;
+                if (alDays > 0) {
+                    lastWorkingDay = subtractWorkingDays(lastWorkingDay, alDays, workWeek);
+                    steps.push(`扣減雙方協定清假 ${alDays} 個工作日後，實際最後返工日提前至 ${HRB.formatDate(lastWorkingDay)}（註：合約最後受僱日仍為 ${HRB.formatDate(lastDay)}）。`);
+                } else if (lastDayCheck.nonWork) {
+                    steps.push(`合約最後受僱日為 ${lastDayCheck.reason}，實際最後返工日建議為前一個工作日：${HRB.formatDate(lastWorkingDay)}。`);
+                }
+
+                // 法定 7 日出糧死線 & IR56F 建議死線
+                const finalPayDeadline = HRB.addDays(lastDay, 7);
+                const ir56fDeadline = HRB.addMonths(lastDay, -1);
+                steps.push(`法定最後出糧日（《僱傭條例》第 25 條）：須於終止合約後 7 日內支付，即不遲於 ${HRB.formatDate(finalPayDeadline)}。`);
+                steps.push(`稅務局 IR56F 申報：如屬一般離職（非離港），僱主須於僱員離職前 1 個月提交，建議日期為 ${HRB.formatDate(ir56fDeadline)}（或收到辭職信後盡快提交）。`);
+
+                // 通知期內公眾假期
+                const holidaysInRange = [];
+                let cursor = new Date(noticeDate.getFullYear(), noticeDate.getMonth(), noticeDate.getDate());
+                let guard = 0;
+                while (cursor <= lastDay && guard < 400) {
+                    const holName = getHolidayName(cursor);
+                    if (holName) {
+                        holidaysInRange.push({ date: new Date(cursor), name: holName });
+                    }
+                    cursor = HRB.addDays(cursor, 1);
+                    guard++;
+                }
+
+                // 更新主卡 UI
+                if (state.mode === 'forward') {
+                    $('primaryBadge').textContent = '合約最後受僱日 (Last Day of Employment)';
+                    $('primaryDate').textContent = HRB.formatDate(lastDay);
+                    $('primaryDateEn').textContent = HRB.formatDateEn(lastDay);
+                    $('totalDaysBadge').textContent = `通知期共 ${totalCalDays} 個曆日`;
+
+                    if (lastDayCheck.nonWork) {
+                        $('holidayAlert').classList.remove('hidden');
+                        $('holidayAlert').innerHTML = `<strong>⚠️ 提示：</strong>合約最後受僱日適逢 <strong>${HRB.escapeHTML(lastDayCheck.reason)}</strong>。薪酬仍須計至該日，但員工最後實際上班日一般為 <strong>${HRB.formatDate(lastWorkingDay)}</strong>。`;
+                    } else {
+                        $('holidayAlert').classList.add('hidden');
+                    }
+
+                    $('sub1Label').textContent = alDays > 0 ? `實際最後返工日（已扣 ${alDays} 日清假）` : '實際最後返工日';
+                    $('sub1Value').textContent = HRB.formatDate(lastWorkingDay, false);
+                    $('sub1Hint').textContent = `星期${['日', '一', '二', '三', '四', '五', '六'][lastWorkingDay.getDay()]}`;
+                } else {
+                    $('primaryBadge').textContent = '最遲遞信／通知日期 (Latest Notice Date)';
+                    $('primaryDate').textContent = HRB.formatDate(noticeDate);
+                    $('primaryDateEn').textContent = HRB.formatDateEn(noticeDate);
+                    $('totalDaysBadge').textContent = `通知期共 ${totalCalDays} 個曆日`;
+
+                    if (noticeDayCheck.nonWork) {
+                        const prevBiz = previousWorkingDay(noticeDate, workWeek);
+                        $('holidayAlert').classList.remove('hidden');
+                        $('holidayAlert').innerHTML = `<strong>⚠️ 提示：</strong>計算出之最遲遞信日適逢 <strong>${HRB.escapeHTML(noticeDayCheck.reason)}</strong>，建議提早至前一個工作日 <strong>${HRB.formatDate(prevBiz)}</strong> 正式遞交書面通知。`;
+                    } else {
+                        $('holidayAlert').classList.add('hidden');
+                    }
+
+                    $('sub1Label').textContent = '實際最後返工日';
+                    $('sub1Value').textContent = HRB.formatDate(lastWorkingDay, false);
+                    $('sub1Hint').textContent = `星期${['日', '一', '二', '三', '四', '五', '六'][lastWorkingDay.getDay()]}`;
+                }
+
+                $('sub2Value').textContent = HRB.formatDate(finalPayDeadline, false);
+                $('sub3Value').textContent = HRB.formatDate(ir56fDeadline, false);
+
+                // 更新步驟列表
+                $('stepsList').innerHTML = steps.map((s, i) => `
+                    <li class="flex gap-3">
+                        <span class="w-6 h-6 rounded-full bg-teal-50 text-[#0D9488] text-xs font-bold flex items-center justify-center shrink-0">${i + 1}</span>
+                        <span class="pt-0.5 leading-relaxed">${HRB.escapeHTML(s)}</span>
+                    </li>
+                `).join('');
+
+                // 更新公眾假期列表
+                $('holidayCountBadge').textContent = `${holidaysInRange.length} 日`;
+                if (holidaysInRange.length === 0) {
+                    const outOfRange = noticeDate.getFullYear() < 2025 || lastDay.getFullYear() > 2027;
+                    $('holidaysList').innerHTML = `
+                        <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-4 py-3 text-xs text-slate-500">
+                            ${outOfRange
+                                ? '所選日期超出內置公眾假期表（2025–2027 年）範圍，請自行核對香港政府憲報。'
+                                : '此通知期內沒有香港公眾假期。'}
+                        </div>`;
+                } else {
+                    $('holidaysList').innerHTML = holidaysInRange.map(h => `
+                        <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <span class="font-semibold text-[#0F2942]">${HRB.escapeHTML(h.name)}</span>
+                            <span class="text-xs font-medium text-slate-500 shrink-0">${HRB.formatDate(h.date)}</span>
+                        </div>
+                    `).join('');
+                }
+
+                // 預填離職 Checklist 連結參數
+                $('toOffboardingLink').href = `offboarding.html?lastday=${HRB.toISODate(lastDay)}`;
+
+                lastResult = { noticeDate, lastDay, lastWorkingDay, finalPayDeadline, ir56fDeadline, totalCalDays, steps };
+            }
+
+            // ==================== 事件綁定 ====================
+            $('tabForward').addEventListener('click', () => {
+                state.mode = 'forward';
+                syncInputsFromState();
+                render();
+            });
+            $('tabReverse').addEventListener('click', () => {
+                state.mode = 'reverse';
+                syncInputsFromState();
+                render();
+            });
+
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.noticeValue = Number(btn.dataset.val);
+                    state.noticeUnit = btn.dataset.unit;
+                    syncInputsFromState();
+                    render();
+                });
+            });
+
+            $('baseDate').addEventListener('change', e => { state.baseDate = e.target.value; render(); });
+            $('noticeValue').addEventListener('input', e => {
+                state.noticeValue = e.target.value;
+                syncInputsFromState();
+                render();
+            });
+            $('noticeUnit').addEventListener('change', e => {
+                state.noticeUnit = e.target.value;
+                syncInputsFromState();
+                render();
+            });
+            $('workWeek').addEventListener('change', e => { state.workWeek = e.target.value; render(); });
+            $('approvedLeaveDays').addEventListener('input', e => { state.approvedLeaveDays = e.target.value; render(); });
+
+            $('copyBtn').addEventListener('click', () => {
+                if (!lastResult) return;
+                const lines = [
+                    '【HR Buddy HK｜通知期與 Last Day 推算摘要】',
+                    `遞信／通知日期：${HRB.formatDate(lastResult.noticeDate)}`,
+                    `合約最後受僱日 (Last Day)：${HRB.formatDate(lastResult.lastDay)}`,
+                    `實際最後返工日：${HRB.formatDate(lastResult.lastWorkingDay)}`,
+                    `法定 7 日出糧死線：${HRB.formatDate(lastResult.finalPayDeadline)}`,
+                    `IR56F 建議提交日期：${HRB.formatDate(lastResult.ir56fDeadline)}`,
+                    '',
+                    '計算步驟：',
+                    ...lastResult.steps.map((s, i) => `${i + 1}. ${s}`),
+                    '',
+                    HRB.DISCLAIMERS.legal
+                ];
+                HRB.copyText(lines.join('\n'), '已複製 Last Day 推算摘要');
+            });
+
+            $('icsBtn').addEventListener('click', () => {
+                if (!lastResult) return;
+                const events = [
+                    {
+                        title: '員工合約最後受僱日 (Last Day)',
+                        date: lastResult.lastDay,
+                        description: `通知期起計日：${HRB.formatDate(lastResult.noticeDate)}\n實際最後返工日：${HRB.formatDate(lastResult.lastWorkingDay)}`
+                    },
+                    {
+                        title: '法定 7 日最後出糧死線 (Final Payment)',
+                        date: lastResult.finalPayDeadline,
+                        description: `根據香港《僱傭條例》第 25 條，須於終止合約後 7 日內支付最後工資及款項（Last Day：${HRB.formatDate(lastResult.lastDay)}）。`
+                    },
+                    {
+                        title: '提交稅務局 IR56F（離職報稅）',
+                        date: lastResult.ir56fDeadline,
+                        description: `一般離職須於離職前 1 個月提交 IR56F（Last Day：${HRB.formatDate(lastResult.lastDay)}）。`
+                    }
+                ];
+                HRB.downloadICS(events, `lastday-${HRB.toISODate(lastResult.lastDay)}.ics`, { alarms: [7, 1] });
+            });
+
+            $('printBtn').addEventListener('click', HRB.print);
+
+            $('resetBtn').addEventListener('click', () => {
+                store.clear();
+                state = {
+                    mode: 'forward',
+                    baseDate: todayISO,
+                    noticeValue: 1,
+                    noticeUnit: 'months',
+                    workWeek: '5day',
+                    approvedLeaveDays: 0
+                };
+                syncInputsFromState();
+                render();
+                HRB.toast('已重設計算器');
+            });
+
+            // 初始化
+            syncInputsFromState();
+            render();
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Talent Profile 一頁紙生成器 ｜ HR Buddy HK ｜ HR 好拍檔</title>
+    <meta name="description" content="為 Talent Review、接班人計劃及董事會簡報快速生成英文 A4 列印版高管人才檔案，附一鍵 Anonymize 去識別化開關，100% 瀏覽器本地運算。">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="assets/brand.js"></script>
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 8mm;
+        }
+        @media print {
+            body {
+                background: #ffffff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            main {
+                max-width: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            [data-hrb-footer] {
+                display: none !important;
+            }
+            #a4Sheet {
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                width: 100% !important;
+                max-width: none !important;
+                margin: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-700 antialiased min-h-screen flex flex-col">
+
+    <header data-hrb-header></header>
+
+    <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+        <!-- ==================== 頁面標題（列印隱藏） ==================== -->
+        <section class="no-print flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-[#0D9488] text-xs font-bold mb-3">
+                    <span>03</span><span>人才及人力規劃</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0F2942] tracking-tight">Executive Talent Profile 一頁紙生成器</h1>
+                <p class="text-sm text-slate-400 font-medium mt-1">Executive Talent Profile One-Pager (English A4 Print-Ready)</p>
+                <p class="text-sm text-slate-600 mt-2 max-w-2xl leading-relaxed">
+                    輸入管理層資料即時預覽專業英文 A4 人才簡報頁（涵蓋核心優勢、業績亮點、過往履歷及發展建議），附 <strong>Anonymize 一鍵去識別化</strong>開關，適合 Talent Review 及接班規劃。
+                </p>
+            </div>
+
+            <!-- 頂部快捷操作列 -->
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 shadow-sm cursor-pointer hover:border-[#0D9488] transition select-none">
+                    <input type="checkbox" id="anonymizeToggle" class="w-4 h-4 rounded text-[#0D9488] focus:ring-[#0D9488] border-slate-300">
+                    <span class="text-xs font-bold text-[#0F2942]">🔒 Anonymize 去識別化</span>
+                </label>
+                <button type="button" id="printBtn"
+                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0F2942] hover:bg-[#0D9488] text-white text-xs sm:text-sm font-bold transition shadow-sm">
+                    <span>🖨️</span><span>列印／儲存 A4 PDF</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 主體：左編輯器、右 A4 即時預覽 ==================== -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+            <!-- 左側：編輯器面板（列印時隱藏） -->
+            <section class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5 no-print">
+                <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                    <h2 class="text-base font-extrabold text-[#0F2942]">人才資料編輯 (HR Input)</h2>
+                    <div class="flex items-center gap-3 text-xs font-semibold">
+                        <button type="button" id="loadSampleBtn" class="text-[#0D9488] hover:underline">載入示範資料</button>
+                        <button type="button" id="resetBtn" class="text-slate-400 hover:text-rose-600 transition">清空</button>
+                    </div>
+                </div>
+
+                <!-- 1. 基本資料與頭像 -->
+                <div class="space-y-3.5">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">1. 基本資料及定位 (Profile & Readiness)</p>
+
+                    <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <div id="photoThumb" class="w-12 h-12 rounded-xl bg-[#0F2942] text-white font-extrabold text-sm flex items-center justify-center overflow-hidden shrink-0">
+                            EC
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-[#0D9488] text-xs font-semibold text-slate-700 cursor-pointer transition">
+                                <span>📷 上載頭像相片</span>
+                                <input type="file" id="photoInput" accept="image/*" class="hidden">
+                            </label>
+                            <button type="button" id="removePhotoBtn" class="ml-2 text-xs text-slate-400 hover:text-rose-600 hidden">移除</button>
+                            <p class="text-[11px] text-slate-400 mt-1">相片只保留於本地瀏覽器，開啟 Anonymize 時自動隱藏。</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="fullName" class="block text-xs font-semibold text-slate-700 mb-1">Full Name 姓名</label>
+                            <input type="text" id="fullName" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
+                        </div>
+                        <div>
+                            <label for="anonAlias" class="block text-xs font-semibold text-slate-700 mb-1">去識別化代號 (Alias)</label>
+                            <input type="text" id="anonAlias" placeholder="Candidate A" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="jobTitle" class="block text-xs font-semibold text-slate-700 mb-1">Current Title 現職銜</label>
+                            <input type="text" id="jobTitle" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
+                        </div>
+                        <div>
+                            <label for="department" class="block text-xs font-semibold text-slate-700 mb-1">Department / BU 部門</label>
+                            <input type="text" id="department" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label for="location" class="block text-xs font-semibold text-slate-700 mb-1">Location 地點</label>
+                            <input type="text" id="location" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
+                        </div>
+                        <div>
+                            <label for="tenure" class="block text-xs font-semibold text-slate-700 mb-1">Tenure 年資</label>
+                            <input type="text" id="tenure" placeholder="6.5 yrs (14 yrs total)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
+                        </div>
+                        <div class="col-span-2 sm:col-span-1">
+                            <label for="empId" class="block text-xs font-semibold text-slate-700 mb-1">Staff ID (匿名隱藏)</label>
+                            <input type="text" id="empId" placeholder="HK-0482" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="readiness" class="block text-xs font-semibold text-slate-700 mb-1">Succession Readiness 接班就緒度</label>
+                            <select id="readiness" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
+                                <option value="Ready Now">Ready Now (即時接任)</option>
+                                <option value="Ready in 1–2 Years">Ready in 1–2 Years (1–2 年內)</option>
+                                <option value="Ready in 3+ Years">Ready in 3+ Years (3 年以上)</option>
+                                <option value="Key Expert / Retention">Key Expert / Retention (關鍵專才)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="nineBox" class="block text-xs font-semibold text-slate-700 mb-1">Talent Rating / 9-Box 評級</label>
+                            <input type="text" id="nineBox" placeholder="Box 9 · Top Talent (HiPo)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="mobility" class="block text-xs font-semibold text-slate-700 mb-1">Geographic Mobility 調派意願</label>
+                            <input type="text" id="mobility" placeholder="Open to GBA / APAC" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
+                        </div>
+                        <div>
+                            <label for="languages" class="block text-xs font-semibold text-slate-700 mb-1">Languages 語言能力</label>
+                            <input type="text" id="languages" placeholder="English, Cantonese, Mandarin" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 摘要與優勢 -->
+                <div class="space-y-3.5 pt-4 border-t border-slate-100">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">2. 高管簡介與核心優勢 (Summary & Strengths)</p>
+
+                    <div>
+                        <label for="summary" class="block text-xs font-semibold text-slate-700 mb-1">Executive Summary 簡介</label>
+                        <textarea id="summary" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]"></textarea>
+                    </div>
+
+                    <div>
+                        <label for="strengths" class="block text-xs font-semibold text-slate-700 mb-1">Core Strengths 核心能力 <span class="font-normal text-slate-400">（以逗號分隔）</span></label>
+                        <input type="text" id="strengths" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
+                    </div>
+
+                    <div>
+                        <label for="achievements" class="block text-xs font-semibold text-slate-700 mb-1">Key Achievements 主要業績亮點 <span class="font-normal text-slate-400">（每行一項）</span></label>
+                        <textarea id="achievements" rows="4" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]"></textarea>
+                    </div>
+                </div>
+
+                <!-- 3. 過往履歷 -->
+                <div class="space-y-3 pt-4 border-t border-slate-100">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">3. 過往履歷 (Career History)</p>
+                        <button type="button" id="addExpBtn" class="text-xs font-bold text-[#0D9488] hover:underline">+ 新增職位</button>
+                    </div>
+                    <div id="expEditorList" class="space-y-2.5"></div>
+                </div>
+
+                <!-- 4. 學歷與發展建議 -->
+                <div class="space-y-3.5 pt-4 border-t border-slate-100">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">4. 學歷與接班發展 (Education & Development)</p>
+
+                    <div>
+                        <label for="education" class="block text-xs font-semibold text-slate-700 mb-1">Education & Qualifications 學歷及專業資格 <span class="font-normal text-slate-400">（每行一項）</span></label>
+                        <textarea id="education" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]"></textarea>
+                    </div>
+
+                    <div>
+                        <label for="devAreas" class="block text-xs font-semibold text-slate-700 mb-1">Development Focus 發展重點 <span class="font-normal text-slate-400">（每行一項）</span></label>
+                        <textarea id="devAreas" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]"></textarea>
+                    </div>
+
+                    <div>
+                        <label for="nextRole" class="block text-xs font-semibold text-slate-700 mb-1">Target Next Role / Succession Plan 目標晉升職位</label>
+                        <input type="text" id="nextRole" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
+                    </div>
+                </div>
+
+                <!-- 複製文字摘要 -->
+                <div class="pt-4 border-t border-slate-100 flex gap-2">
+                    <button type="button" id="copyProfileBtn"
+                        class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:border-[#0D9488] hover:text-[#0D9488] text-xs font-semibold text-slate-700 transition">
+                        📋 複製英文文字版摘要
+                    </button>
+                </div>
+            </section>
+
+            <!-- 右側：英文 A4 一頁紙即時預覽 -->
+            <section class="xl:col-span-7 flex flex-col items-center">
+                <div class="w-full flex items-center justify-between mb-2.5 px-1 no-print">
+                    <span class="text-xs font-bold text-slate-500">A4 一頁紙即時預覽 (English Boardroom Format)</span>
+                    <span id="anonStatusPill" class="hidden px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">
+                        🔒 Anonymized Mode ON
+                    </span>
+                </div>
+
+                <!-- A4 畫布 -->
+                <article id="a4Sheet" class="w-full max-w-[794px] bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden text-slate-800">
+
+                    <!-- 頂部深海藍高管抬頭 -->
+                    <div class="bg-[#0F2942] text-white px-7 py-6">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.18em] text-teal-300 mb-4">
+                            <span>Executive Talent Profile</span>
+                            <span>Strictly Confidential · Talent Review</span>
+                        </div>
+
+                        <div class="flex items-center gap-5">
+                            <div id="pvAvatar" class="w-16 h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-xl font-extrabold text-teal-200 overflow-hidden shrink-0">
+                                EC
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    <h2 id="pvName" class="text-2xl font-extrabold tracking-tight text-white"></h2>
+                                    <span id="pvEmpId" class="px-2 py-0.5 rounded bg-white/10 text-[11px] font-semibold text-slate-200"></span>
+                                </div>
+                                <p id="pvTitleDept" class="text-sm font-semibold text-teal-200 mt-0.5"></p>
+                                <div id="pvMetaRow" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-300 mt-2"></div>
+                            </div>
+                        </div>
+
+                        <!-- Readiness / Rating Bar -->
+                        <div class="grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-white/15 text-xs">
+                            <div>
+                                <div class="text-[10px] uppercase tracking-wider text-slate-300 font-semibold">Succession Readiness</div>
+                                <div id="pvReadiness" class="font-bold text-teal-300 mt-0.5"></div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] uppercase tracking-wider text-slate-300 font-semibold">Talent Rating</div>
+                                <div id="pvNineBox" class="font-bold text-white mt-0.5"></div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] uppercase tracking-wider text-slate-300 font-semibold">Mobility</div>
+                                <div id="pvMobility" class="font-bold text-white mt-0.5"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 正文內容區 -->
+                    <div class="p-7 space-y-5">
+
+                        <!-- Executive Summary -->
+                        <div>
+                            <h3 class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#0D9488] mb-1.5">Executive Summary</h3>
+                            <p id="pvSummary" class="text-[13px] leading-relaxed text-slate-700"></p>
+                        </div>
+
+                        <!-- Core Strengths -->
+                        <div>
+                            <h3 class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#0D9488] mb-2">Core Leadership Strengths</h3>
+                            <div id="pvStrengths" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+
+                        <!-- 雙欄：Key Achievements + Career History -->
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 pt-1">
+                            <div class="md:col-span-6 space-y-2">
+                                <h3 class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#0D9488] pb-1 border-b border-slate-200">Key Career Achievements</h3>
+                                <ul id="pvAchievements" class="space-y-1.5 text-[12.5px] leading-relaxed text-slate-700"></ul>
+                            </div>
+
+                            <div class="md:col-span-6 space-y-2">
+                                <h3 class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#0D9488] pb-1 border-b border-slate-200">Career History</h3>
+                                <div id="pvExperience" class="space-y-2.5 text-[12.5px]"></div>
+                            </div>
+                        </div>
+
+                        <!-- Education & Languages -->
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 pt-1">
+                            <div class="md:col-span-7">
+                                <h3 class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#0D9488] pb-1 border-b border-slate-200 mb-2">Education & Credentials</h3>
+                                <ul id="pvEducation" class="space-y-1 text-[12.5px] text-slate-700"></ul>
+                            </div>
+                            <div class="md:col-span-5">
+                                <h3 class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#0D9488] pb-1 border-b border-slate-200 mb-2">Languages</h3>
+                                <p id="pvLanguages" class="text-[12.5px] text-slate-700 font-medium"></p>
+                            </div>
+                        </div>
+
+                        <!-- Development Focus & Target Next Role -->
+                        <div class="rounded-xl bg-slate-50 border border-slate-200/90 p-4 grid grid-cols-1 md:grid-cols-12 gap-4">
+                            <div class="md:col-span-7">
+                                <h3 class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#0F2942] mb-1.5">Development Focus (Next 12–18 Months)</h3>
+                                <ul id="pvDevAreas" class="space-y-1 text-[12px] text-slate-600"></ul>
+                            </div>
+                            <div class="md:col-span-5 md:border-l md:border-slate-200 md:pl-4 flex flex-col justify-center">
+                                <div class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#0D9488]">Target Next Role / Succession</div>
+                                <div id="pvNextRole" class="text-sm font-extrabold text-[#0F2942] mt-1 leading-snug"></div>
+                            </div>
+                        </div>
+
+                        <!-- 頁底機密聲明 -->
+                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
+                            <span>Prepared for Executive Talent Review · Generated locally via HR Buddy HK</span>
+                            <span id="pvDateStamp"></span>
+                        </div>
+                    </div>
+                </article>
+            </section>
+        </div>
+    </main>
+
+    <footer data-hrb-footer data-disclaimer="general"></footer>
+
+    <script>
+        (function () {
+            'use strict';
+            const $ = id => document.getElementById(id);
+            const store = HRB.store('talent_profile');
+
+            const SAMPLE_DATA = {
+                anonymize: false,
+                photoDataUrl: '',
+                fullName: 'Evelyn Cheung',
+                anonAlias: 'Candidate A',
+                jobTitle: 'Head of Commercial Finance, Greater China',
+                department: 'Finance & Strategy',
+                location: 'Hong Kong',
+                tenure: '5.5 yrs in Co. (15 yrs total)',
+                empId: 'HK-0482',
+                readiness: 'Ready in 1–2 Years',
+                nineBox: 'Box 9 · Top Talent (HiPo)',
+                mobility: 'Open to APAC / GBA',
+                languages: 'English (Fluent), Cantonese (Native), Mandarin (Fluent)',
+                summary: 'Commercial finance leader with 15+ years across FMCG and retail in Hong Kong and Greater China. Proven track record in P&L turnaround, regional M&A integration, and building high-performing cross-border finance business partnering teams.',
+                strengths: 'Strategic P&L Leadership, Cross-Border M&A, Commercial Partnering, Board Communication, Digital Finance Transformation, People Development',
+                achievements: 'Led HK & GBA margin expansion initiative, lifting EBITDA margin by +240 bps within 18 months.\nDirected financial due diligence and post-merger integration for a HK$680M regional acquisition.\nSpearheaded ERP & Power BI forecasting rollout, cutting monthly close cycle from 9 to 4 working days.\nBuilt and mentored a 22-person regional FP&A team with <5% voluntary attrition over 3 years.',
+                experience: [
+                    { period: '2021 – Present', role: 'Head of Commercial Finance, Greater China · Pacific Retail Group', note: 'Oversees HK$4.2B regional P&L and 22-headcount FP&A function.' },
+                    { period: '2017 – 2021', role: 'Senior Finance Manager, APAC · Horizon Consumer Brands', note: 'Commercial finance lead for HK, Taiwan, and Singapore markets.' },
+                    { period: '2012 – 2017', role: 'Manager, Transaction Advisory · Big 4 Accounting Firm (HK)', note: 'Financial due diligence for retail, consumer, and logistics deals.' }
+                ],
+                education: 'MBA (Executive), The Hong Kong University of Science and Technology (HKUST)\nBBA in Accounting & Finance, The University of Hong Kong (HKU)\nFellow Member, HKICPA (FCPA) & CFA Charterholder',
+                devAreas: 'Broader non-finance general management exposure (supply chain & commercial operations).\nDirect Board Audit Committee presentation cadence at Group level.\nExecutive coaching for enterprise-wide stakeholder influence across ASEAN markets.',
+                nextRole: 'Regional CFO, APAC / VP Finance & Strategy'
+            };
+
+            let state = store.get('state', JSON.parse(JSON.stringify(SAMPLE_DATA)));
+
+            function initials(name) {
+                const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+                if (!parts.length) return 'TP';
+                if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+                return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+            }
+
+            function renderExpEditor() {
+                const list = state.experience || [];
+                $('expEditorList').innerHTML = list.map((exp, idx) => `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <input type="text" data-idx="${idx}" data-field="period" value="${HRB.escapeHTML(exp.period)}" placeholder="2021 – Present"
+                                class="exp-input w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
+                            <button type="button" data-del-exp="${idx}" class="del-exp text-xs text-slate-400 hover:text-rose-600 font-semibold">刪除</button>
+                        </div>
+                        <input type="text" data-idx="${idx}" data-field="role" value="${HRB.escapeHTML(exp.role)}" placeholder="Role · Company"
+                            class="exp-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
+                        <input type="text" data-idx="${idx}" data-field="note" value="${HRB.escapeHTML(exp.note)}" placeholder="Key scope / achievement"
+                            class="exp-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
+                    </div>
+                `).join('');
+            }
+
+            function syncInputs() {
+                $('anonymizeToggle').checked = !!state.anonymize;
+                ['fullName', 'anonAlias', 'jobTitle', 'department', 'location', 'tenure', 'empId', 'readiness', 'nineBox', 'mobility', 'languages', 'summary', 'strengths', 'achievements', 'education', 'devAreas', 'nextRole']
+                    .forEach(id => { $(id).value = state[id] || ''; });
+                renderExpEditor();
+                updatePhotoThumb();
+            }
+
+            function updatePhotoThumb() {
+                if (state.photoDataUrl) {
+                    $('photoThumb').innerHTML = `<img src="${state.photoDataUrl}" alt="Avatar" class="w-full h-full object-cover">`;
+                    $('removePhotoBtn').classList.remove('hidden');
+                } else {
+                    $('photoThumb').textContent = initials(state.fullName);
+                    $('removePhotoBtn').classList.add('hidden');
+                }
+            }
+
+            function renderPreview() {
+                store.set('state', state);
+                const anon = !!state.anonymize;
+                $('anonStatusPill').classList.toggle('hidden', !anon);
+
+                const displayName = anon ? (state.anonAlias || 'Candidate A') : (state.fullName || 'Executive Name');
+                $('pvName').textContent = displayName;
+
+                if (anon || !state.empId) {
+                    $('pvEmpId').classList.add('hidden');
+                } else {
+                    $('pvEmpId').classList.remove('hidden');
+                    $('pvEmpId').textContent = `ID: ${state.empId}`;
+                }
+
+                // Avatar
+                if (anon) {
+                    $('pvAvatar').innerHTML = `<span class="text-lg font-extrabold tracking-wide">${HRB.escapeHTML(initials(displayName))}</span>`;
+                } else if (state.photoDataUrl) {
+                    $('pvAvatar').innerHTML = `<img src="${state.photoDataUrl}" alt="Profile Photo" class="w-full h-full object-cover">`;
+                } else {
+                    $('pvAvatar').innerHTML = `<span>${HRB.escapeHTML(initials(displayName))}</span>`;
+                }
+
+                $('pvTitleDept').textContent = [state.jobTitle, state.department].filter(Boolean).join(' · ') || '—';
+
+                const metaItems = [
+                    state.location ? `📍 ${state.location}` : '',
+                    state.tenure ? `⏱ ${state.tenure}` : ''
+                ].filter(Boolean);
+                $('pvMetaRow').innerHTML = metaItems.map(m => `<span>${HRB.escapeHTML(m)}</span>`).join('');
+
+                $('pvReadiness').textContent = state.readiness || '—';
+                $('pvNineBox').textContent = state.nineBox || '—';
+                $('pvMobility').textContent = state.mobility || '—';
+
+                $('pvSummary').textContent = state.summary || '—';
+
+                // Strengths pills
+                const tags = String(state.strengths || '').split(/[,，]/).map(s => s.trim()).filter(Boolean);
+                $('pvStrengths').innerHTML = tags.length
+                    ? tags.map(t => `<span class="px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-[#0F2942] text-[11px] font-bold">${HRB.escapeHTML(t)}</span>`).join('')
+                    : '<span class="text-xs text-slate-400">—</span>';
+
+                // Achievements
+                const achLines = String(state.achievements || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+                $('pvAchievements').innerHTML = achLines.length
+                    ? achLines.map(a => `<li class="flex gap-2"><span class="text-[#0D9488] font-bold shrink-0">▪</span><span>${HRB.escapeHTML(a)}</span></li>`).join('')
+                    : '<li class="text-slate-400">—</li>';
+
+                // Experience
+                const exps = (state.experience || []).filter(e => e.period || e.role || e.note);
+                $('pvExperience').innerHTML = exps.length
+                    ? exps.map(e => `
+                        <div class="border-l-2 border-teal-200 pl-3">
+                            <div class="text-[11px] font-bold text-[#0D9488]">${HRB.escapeHTML(e.period)}</div>
+                            <div class="font-bold text-[#0F2942] leading-snug">${HRB.escapeHTML(e.role)}</div>
+                            ${e.note ? `<div class="text-[11.5px] text-slate-500 mt-0.5 leading-snug">${HRB.escapeHTML(e.note)}</div>` : ''}
+                        </div>
+                    `).join('')
+                    : '<div class="text-slate-400">—</div>';
+
+                // Education
+                const eduLines = String(state.education || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+                $('pvEducation').innerHTML = eduLines.length
+                    ? eduLines.map(e => `<li class="flex gap-2"><span class="text-[#0D9488] font-bold shrink-0">•</span><span>${HRB.escapeHTML(e)}</span></li>`).join('')
+                    : '<li class="text-slate-400">—</li>';
+
+                $('pvLanguages').textContent = state.languages || '—';
+
+                // Development Areas
+                const devLines = String(state.devAreas || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+                $('pvDevAreas').innerHTML = devLines.length
+                    ? devLines.map(d => `<li class="flex gap-2"><span class="text-[#0F2942] font-bold shrink-0">▸</span><span>${HRB.escapeHTML(d)}</span></li>`).join('')
+                    : '<li class="text-slate-400">—</li>';
+
+                $('pvNextRole').textContent = state.nextRole || '—';
+                $('pvDateStamp').textContent = `As of ${HRB.formatDateEn(new Date())}`;
+            }
+
+            // ==================== 事件綁定 ====================
+            ['fullName', 'anonAlias', 'jobTitle', 'department', 'location', 'tenure', 'empId', 'readiness', 'nineBox', 'mobility', 'languages', 'summary', 'strengths', 'achievements', 'education', 'devAreas', 'nextRole']
+                .forEach(id => {
+                    $(id).addEventListener('input', e => {
+                        state[id] = e.target.value;
+                        if (id === 'fullName') updatePhotoThumb();
+                        renderPreview();
+                    });
+                });
+
+            $('anonymizeToggle').addEventListener('change', e => {
+                state.anonymize = e.target.checked;
+                renderPreview();
+                HRB.toast(state.anonymize ? '已開啟 Anonymize 去識別化模式' : '已關閉去識別化模式');
+            });
+
+            $('photoInput').addEventListener('change', e => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    state.photoDataUrl = reader.result;
+                    updatePhotoThumb();
+                    renderPreview();
+                    HRB.toast('已載入本機相片（不上傳）');
+                };
+                reader.readAsDataURL(file);
+            });
+
+            $('removePhotoBtn').addEventListener('click', () => {
+                state.photoDataUrl = '';
+                $('photoInput').value = '';
+                updatePhotoThumb();
+                renderPreview();
+            });
+
+            $('addExpBtn').addEventListener('click', () => {
+                state.experience = state.experience || [];
+                state.experience.push({ period: '', role: '', note: '' });
+                renderExpEditor();
+                renderPreview();
+            });
+
+            $('expEditorList').addEventListener('input', e => {
+                if (e.target.classList.contains('exp-input')) {
+                    const idx = Number(e.target.dataset.idx);
+                    const field = e.target.dataset.field;
+                    state.experience[idx][field] = e.target.value;
+                    renderPreview();
+                }
+            });
+
+            $('expEditorList').addEventListener('click', e => {
+                if (e.target.classList.contains('del-exp')) {
+                    const idx = Number(e.target.dataset.delExp);
+                    state.experience.splice(idx, 1);
+                    renderExpEditor();
+                    renderPreview();
+                }
+            });
+
+            $('loadSampleBtn').addEventListener('click', () => {
+                state = JSON.parse(JSON.stringify(SAMPLE_DATA));
+                syncInputs();
+                renderPreview();
+                HRB.toast('已載入示範高管檔案');
+            });
+
+            $('resetBtn').addEventListener('click', () => {
+                store.clear();
+                state = {
+                    anonymize: false,
+                    photoDataUrl: '',
+                    fullName: '',
+                    anonAlias: 'Candidate A',
+                    jobTitle: '',
+                    department: '',
+                    location: 'Hong Kong',
+                    tenure: '',
+                    empId: '',
+                    readiness: 'Ready in 1–2 Years',
+                    nineBox: '',
+                    mobility: '',
+                    languages: '',
+                    summary: '',
+                    strengths: '',
+                    achievements: '',
+                    experience: [{ period: '', role: '', note: '' }],
+                    education: '',
+                    devAreas: '',
+                    nextRole: ''
+                };
+                syncInputs();
+                renderPreview();
+                HRB.toast('已清空所有欄位');
+            });
+
+            $('copyProfileBtn').addEventListener('click', () => {
+                const name = state.anonymize ? (state.anonAlias || 'Candidate A') : state.fullName;
+                const lines = [
+                    `EXECUTIVE TALENT PROFILE — ${name}`,
+                    `${state.jobTitle} | ${state.department} | ${state.location}`,
+                    `Readiness: ${state.readiness} | Rating: ${state.nineBox} | Mobility: ${state.mobility}`,
+                    '',
+                    'SUMMARY:',
+                    state.summary,
+                    '',
+                    `CORE STRENGTHS: ${state.strengths}`,
+                    '',
+                    'KEY ACHIEVEMENTS:',
+                    ...String(state.achievements || '').split(/\r?\n/).filter(Boolean).map(s => `- ${s}`),
+                    '',
+                    `TARGET NEXT ROLE: ${state.nextRole}`
+                ];
+                HRB.copyText(lines.join('\n'), '已複製英文 Talent Profile 文字摘要');
+            });
+
+            $('printBtn').addEventListener('click', HRB.print);
+
+            syncInputs();
+            renderPreview();
+        })();
+    </script>
+</body>
+</html>
