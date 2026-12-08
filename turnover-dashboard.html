@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>流失率計算器 - 3 分鐘將零散 Excel 轉化為 ExCo 級別 Board-Ready 儀表板 ｜ HR Buddy HK</title>
+    <meta name="description" content="3 分鐘將零散 Excel 轉化為 ExCo 級別 Board-Ready 儀表板。100% 瀏覽器本地運算、零雲端上傳、支援斷網使用。">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- Google Fonts: Inter & Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            700: '#163a66',
+                            800: '#0F2942',
+                            900: '#091b2e',
+                        },
+                        tealBrand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0D9488',
+                            700: '#0f766e',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        html { scroll-behavior: smooth; }
+        .chart-container {
+            position: relative;
+            height: 270px;
+            width: 100%;
+        }
+
+        /* ==================== EXCO PRESENTATION MODE ==================== */
+        body.exco-mode .hide-in-exco {
+            display: none !important;
+        }
+        body.exco-mode .show-in-exco {
+            display: block !important;
+        }
+        body.exco-mode .show-in-exco-flex {
+            display: flex !important;
+        }
+        body.exco-mode {
+            background-color: #ffffff;
+        }
+
+        /* ==================== PRINT / LANDSCAPE A4 PDF ==================== */
+        @page {
+            size: A4 landscape;
+            margin: 12mm;
+        }
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+            }
+            .no-print,
+            .hide-in-exco {
+                display: none !important;
+            }
+            .show-in-exco {
+                display: block !important;
+            }
+            .print-break-avoid {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .chart-container {
+                height: 215px !important;
+            }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-700 antialiased min-h-screen flex flex-col">
+
+    <!-- ==================== TOP NAVIGATION BAR (Hidden in ExCo Mode & Print) ==================== -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 hide-in-exco no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Left: Back to Home + Brand Logo -->
+            <div class="flex items-center gap-2.5 sm:gap-4 min-w-0">
+                <a href="index.html" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-semibold transition shrink-0">
+                    <span>← 返回首頁</span>
+                </a>
+                <a href="index.html" class="flex items-center gap-2 group focus:outline-none min-w-0">
+                    <!-- Compact High-Five SVG Logo -->
+                    <svg class="w-9 h-9 shrink-0 transition-transform duration-200 group-hover:scale-105" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="HR Buddy HK Logo">
+                        <rect width="64" height="64" rx="16" fill="#F0FDFA"/>
+                        <path d="M32 7V11M25 9.5L27 12.5M39 9.5L37 12.5" stroke="#0D9488" stroke-width="2.4" stroke-linecap="round"/>
+                        <circle cx="20" cy="24" r="5.5" fill="#0F2942"/>
+                        <path d="M12.5 47V37.5C12.5 33.8 15.5 31.5 19.2 31.5H20.5C23.5 31.5 26 29.8 28.2 26.8L32 19.5" stroke="#0F2942" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M19.5 35.5V47" stroke="#0F2942" stroke-width="4.5" stroke-linecap="round"/>
+                        <circle cx="44" cy="24" r="5.5" fill="#0D9488"/>
+                        <path d="M51.5 47V37.5C51.5 33.8 48.5 31.5 44.8 31.5H43.5C40.5 31.5 38 29.8 35.8 26.8L32 19.5" stroke="#0D9488" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M44.5 35.5V47" stroke="#0D9488" stroke-width="4.5" stroke-linecap="round"/>
+                        <path d="M25.5 38.5L30.5 43.5L40 33.5" stroke="#0F2942" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <div class="truncate">
+                        <span class="text-sm sm:text-base font-extrabold text-[#0F2942] tracking-tight">HR Buddy HK</span>
+                        <span class="text-slate-300 font-light mx-1 hidden sm:inline">｜</span>
+                        <span class="text-sm font-bold text-[#0D9488] hidden sm:inline">HR 好拍檔</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Right: ExCo Presentation Mode & Print PDF -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="toggleExcoMode(true)"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0D9488] hover:bg-[#0f766e] text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+                    <span>📊</span>
+                    <span>ExCo 簡報模式</span>
+                </button>
+                <button type="button" onclick="window.print()"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F2942] hover:bg-[#163a66] text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+                    <span>🖨️</span>
+                    <span class="hidden sm:inline">列印 / PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN DASHBOARD CONTAINER ==================== -->
+    <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- NORMAL MODE HERO HEADER (Hidden in ExCo Mode & Print) -->
+        <section class="hide-in-exco no-print space-y-3">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-[#0D9488] text-xs font-bold mb-2.5">
+                        <span>🔒 100% 瀏覽器本地運算 · 零雲端上傳 · 支援斷網使用</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0F2942] tracking-tight">流失率計算器</h1>
+                    <p class="text-sm sm:text-base text-slate-600 mt-1 font-medium">
+                        3 分鐘將零散 Excel 轉化為 ExCo 級別 Board-Ready 儀表板
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXCO / PRINT EXECUTIVE HEADER (Visible ONLY in ExCo Mode & Print) -->
+        <section class="hidden show-in-exco border-b-2 border-[#0F2942] pb-4">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 mb-1.5">
+                        Confidential · 僅供內部管理層參閱 (For ExCo Review)
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0F2942] tracking-tight">
+                        月度人手及流失率儀表板 <span class="text-base sm:text-lg font-semibold text-slate-500">(Headcount &amp; Turnover Dashboard)</span>
+                    </h1>
+                </div>
+                <div class="text-left sm:text-right text-xs text-slate-500 space-y-0.5">
+                    <p class="font-bold text-[#0F2942]">報告期：2026 年 12 月</p>
+                    <p id="excoFilterLabel">篩選範圍：全公司 (All Departments)</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- DATA IMPORT TOOLBAR & COLLAPSIBLE PRIVACY GUIDE (Hidden in ExCo Mode & Print) -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4 hide-in-exco no-print">
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                <!-- Left: Department Filter + Status Badge -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                        <label for="deptFilter" class="text-xs font-bold text-slate-500 whitespace-nowrap">部門篩選：</label>
+                        <select id="deptFilter" class="bg-transparent text-xs sm:text-sm font-bold text-[#0F2942] focus:outline-none cursor-pointer pr-1">
+                            <option value="ALL">全公司 (All Departments)</option>
+                        </select>
+                    </div>
+                    <span id="dataStatusBadge" class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                        目前顯示：模擬範例數據
+                    </span>
+                </div>
+
+                <!-- Right: Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="openPasteModal()"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F2942] hover:bg-[#163a66] text-white text-xs font-semibold transition shadow-sm">
+                        <span>📋 從 Excel 直接貼上</span>
+                    </button>
+                    <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0D9488] hover:bg-[#0f766e] text-white text-xs font-semibold transition cursor-pointer shadow-sm">
+                        <span>⬆️ 上傳 CSV</span>
+                        <input type="file" id="csvUploadInput" accept=".csv" class="hidden">
+                    </label>
+                    <button type="button" onclick="downloadCsvTemplate()"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold transition">
+                        <span>⬇️ 下載 CSV 範本</span>
+                    </button>
+                    <button type="button" onclick="resetToSampleData()"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 text-xs font-semibold transition">
+                        <span>🗑️ 清除數據／重回範例</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Collapsible 3-Step Privacy Guide -->
+            <div class="border-t border-slate-100 pt-3">
+                <button type="button" onclick="togglePrivacyGuide()" class="w-full flex items-center justify-between text-left group focus:outline-none">
+                    <span class="text-xs sm:text-sm font-bold text-[#0F2942] group-hover:text-[#0D9488] transition">
+                        🛡️ 保障公司機密：安全使用 3 步曲（點擊展開／收合）
+                    </span>
+                    <span id="privacyGuideArrow" class="text-xs font-bold text-slate-400 transition-transform duration-200">▼</span>
+                </button>
+                <div id="privacyGuideContent" class="hidden mt-3 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-600">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <p class="font-bold text-[#0F2942] mb-1">1. 切勿輸入個人識別資料（Zero PII）</p>
+                        <p class="leading-relaxed">本工具不需要員工姓名、香港身份證號碼、電話或電郵。匯入前請先刪除姓名欄，僅保留員工代號（如 001）、部門、日期及離職原因。</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <p class="font-bold text-[#0F2942] mb-1">2. 支援「斷網測試」驗證真偽</p>
+                        <p class="leading-relaxed">本工具 100% 於您的本地瀏覽器運行。載入網頁後，您甚至可以先關閉 Wi-Fi／拔掉網線再貼上或匯入數據，所有圖表依然能正常運算，徹底證明資料絕不上傳至任何伺服器。</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <p class="font-bold text-[#0F2942] mb-1">3. 用完即清，不留痕跡</p>
+                        <p class="leading-relaxed">關閉瀏覽器分頁或點擊「🗑️ 清除數據／重回範例」按鈕後，所有暫存資料會即時從記憶體中徹底銷毀。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 1. FOUR EXECUTIVE KPI CARDS ==================== -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 print-break-avoid">
+            <!-- KPI 1 -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm border-t-4 border-t-[#0F2942] flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-slate-500">實際人數 / 預算編制</span>
+                    <span class="w-8 h-8 rounded-xl bg-slate-100 text-[#0F2942] flex items-center justify-center text-base">👥</span>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="kpiActive" class="text-3xl font-extrabold text-[#0F2942]">242</span>
+                        <span id="kpiBudget" class="text-sm font-semibold text-slate-400">/ 250 人</span>
+                    </div>
+                    <div class="mt-2.5 flex items-center justify-between text-xs">
+                        <span id="kpiVacancyBadge" class="inline-flex items-center px-2 py-0.5 rounded-full font-bold bg-slate-100 text-slate-700">空缺率 3.2%</span>
+                        <span id="kpiVacancyCount" class="text-slate-500 font-medium">8 個空缺</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI 2 -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm border-t-4 border-t-[#0D9488] flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-slate-500">本月流失率 (Monthly)</span>
+                    <span class="w-8 h-8 rounded-xl bg-teal-50 text-[#0D9488] flex items-center justify-center text-base">📉</span>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="kpiMonthlyRate" class="text-3xl font-extrabold text-[#0F2942]">1.65%</span>
+                        <span class="text-xs font-medium text-slate-400">2026年12月</span>
+                    </div>
+                    <div class="mt-2.5 flex items-center justify-between text-xs">
+                        <span id="kpiMonthlySplit" class="inline-flex items-center px-2 py-0.5 rounded-full font-semibold bg-teal-50 text-[#0D9488]">自願 3 ｜ 非自願 1</span>
+                        <span id="kpiMonthlyTotal" class="text-slate-500 font-medium">共 4 人離職</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI 3 -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm border-t-4 border-t-amber-500 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-slate-500">年度累計流失率 (YTD)</span>
+                    <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base">🎯</span>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="kpiYtdRate" class="text-3xl font-extrabold text-[#0F2942]">14.9%</span>
+                        <span class="text-xs font-medium text-slate-400">目標 ≤ 15.0%</span>
+                    </div>
+                    <div class="mt-2.5 flex items-center justify-between text-xs">
+                        <span id="kpiYtdBadge" class="inline-flex items-center px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800">🟡 接近上限</span>
+                        <span id="kpiYtdCount" class="text-slate-500 font-medium">全年 36 人</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI 4 -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm border-t-4 border-t-rose-500 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-slate-500">新人首年流失率 (&lt;1 Yr)</span>
+                    <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-base">🚨</span>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="kpiEarlyRate" class="text-3xl font-extrabold text-rose-600">22.5%</span>
+                        <span class="text-xs font-medium text-slate-400">Early Attrition</span>
+                    </div>
+                    <div class="mt-2.5 flex items-center justify-between text-xs">
+                        <span id="kpiEarlyBadge" class="inline-flex items-center px-2 py-0.5 rounded-full font-bold bg-rose-100 text-rose-700">🔴 需檢視 Onboarding</span>
+                        <span id="kpiEarlyCount" class="text-slate-500 font-medium">佔離職 44%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 2. INTERACTIVE CHARTS GRID (2x2) ==================== -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Chart 1: 12-Month Trend -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 print-break-avoid">
+                <div class="flex items-start justify-between gap-2 mb-3">
+                    <div>
+                        <h2 class="text-sm sm:text-base font-extrabold text-[#0F2942]">12 個月流失率趨勢</h2>
+                        <p class="text-xs text-slate-400">12-Month Turnover Trend (含 1.5% 月度警戒線)</p>
+                    </div>
+                    <button type="button" onclick="downloadChartPng('trendChart', 'HR_Buddy_12M_Trend.png')"
+                        class="no-print px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-semibold transition shrink-0">
+                        📷 PNG
+                    </button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 2: Departmental YTD Turnover % -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 print-break-avoid">
+                <div class="flex items-start justify-between gap-2 mb-3">
+                    <div>
+                        <h2 class="text-sm sm:text-base font-extrabold text-[#0F2942]">各部門年度流失率</h2>
+                        <p class="text-xs text-slate-400">Departmental YTD Turnover % (紅 ≥18% ｜ 黃 12–17.9% ｜ 綠 &lt;12%)</p>
+                    </div>
+                    <button type="button" onclick="downloadChartPng('deptChart', 'HR_Buddy_Dept_YTD.png')"
+                        class="no-print px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-semibold transition shrink-0">
+                        📷 PNG
+                    </button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="deptChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 3: Tenure of Leavers -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 print-break-avoid">
+                <div class="flex items-start justify-between gap-2 mb-3">
+                    <div>
+                        <h2 class="text-sm sm:text-base font-extrabold text-[#0F2942]">離職人員年資分佈</h2>
+                        <p class="text-xs text-slate-400">Tenure of Leavers</p>
+                    </div>
+                    <button type="button" onclick="downloadChartPng('tenureChart', 'HR_Buddy_Leaver_Tenure.png')"
+                        class="no-print px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-semibold transition shrink-0">
+                        📷 PNG
+                    </button>
+                </div>
+                <div class="chart-container flex items-center justify-center">
+                    <canvas id="tenureChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 4: Top 5 Exit Interview Reasons -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 print-break-avoid">
+                <div class="flex items-start justify-between gap-2 mb-3">
+                    <div>
+                        <h2 class="text-sm sm:text-base font-extrabold text-[#0F2942]">離職主因 Top 5</h2>
+                        <p class="text-xs text-slate-400">Exit Interview Reasons (% of Leavers)</p>
+                    </div>
+                    <button type="button" onclick="downloadChartPng('reasonsChart', 'HR_Buddy_Exit_Reasons.png')"
+                        class="no-print px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-semibold transition shrink-0">
+                        📷 PNG
+                    </button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="reasonsChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. DEPARTMENTAL RISK BREAKDOWN TABLE ==================== -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-break-avoid">
+            <div class="px-5 py-4 bg-slate-50/90 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-sm sm:text-base font-extrabold text-[#0F2942]">各部門人手編制及流失風險表</h2>
+                    <p class="text-xs text-slate-500">Departmental Headcount, Vacancy &amp; Turnover Risk Breakdown</p>
+                </div>
+                <span class="text-xs font-semibold text-slate-500">目標年度流失上限：15.0%</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                            <th class="px-5 py-3">部門</th>
+                            <th class="px-4 py-3 text-center">現有人數</th>
+                            <th class="px-4 py-3 text-center">預算空缺</th>
+                            <th class="px-4 py-3 text-center">本月離職</th>
+                            <th class="px-4 py-3 text-center">年度流失率 (YTD)</th>
+                            <th class="px-5 py-3">狀態預警</th>
+                        </tr>
+                    </thead>
+                    <tbody id="deptTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== FLOATING EXCO MODE CONTROL PILL ==================== -->
+    <div id="excoFloatingBar" class="hidden show-in-exco-flex fixed bottom-5 right-5 z-50 items-center gap-2 bg-[#0F2942]/95 backdrop-blur-md text-white px-3.5 py-2.5 rounded-2xl shadow-xl border border-white/15 no-print">
+        <button type="button" onclick="window.print()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D9488] hover:bg-[#14b8a6] text-white text-xs font-semibold transition">
+            <span>🖨️ 列印 / 匯出 PDF</span>
+        </button>
+        <button type="button" onclick="toggleExcoMode(false)"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
+            <span>✕ 退出簡報模式 (Esc)</span>
+        </button>
+    </div>
+
+    <!-- ==================== PASTE FROM EXCEL MODAL ==================== -->
+    <div id="pasteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 border border-slate-200 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-[#0F2942]">📋 從 Excel 直接複製貼上數據</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">支援 Tab 分隔（直接由 Excel 複製）或 CSV 逗號分隔。請先刪除姓名欄以符合 PDPO 原則。</p>
+                </div>
+                <button type="button" onclick="closePasteModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-1">✕</button>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600 font-mono overflow-x-auto">
+                欄位順序：Staff_ID &nbsp;|&nbsp; Department &nbsp;|&nbsp; Grade &nbsp;|&nbsp; Join_Date (YYYY-MM-DD) &nbsp;|&nbsp; Last_Day (在職留空) &nbsp;|&nbsp; Exit_Type (Voluntary/Involuntary) &nbsp;|&nbsp; Exit_Reason
+            </div>
+
+            <textarea id="excelPasteArea" rows="8" placeholder="請在此按 Ctrl+V / Cmd+V 貼上 Excel 表格內容（可連同標題列一併貼上）..."
+                class="w-full rounded-xl border border-slate-300 p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#0D9488]"></textarea>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+                <span class="text-[11px] font-semibold text-[#0D9488]">🔒 所有貼上的數據 100% 僅在您的瀏覽器本地運算</span>
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                    <button type="button" onclick="closePasteModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">取消</button>
+                    <button type="button" onclick="processPastedExcel()" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#0D9488] hover:bg-[#0f766e] transition shadow-sm">即時生成儀表板</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FOOTER DISCLAIMER (Hidden in ExCo Mode) ==================== -->
+    <footer class="bg-white border-t border-slate-200 mt-auto hide-in-exco no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span class="text-sm font-extrabold text-[#0F2942]">© 2026 HR Buddy HK ｜ HR 好拍檔</span>
+                <span class="text-xs font-semibold text-[#0D9488]">🔒 100% 純前端本地運算 · 零雲端上傳</span>
+            </div>
+            <div class="text-xs text-slate-500 leading-relaxed space-y-1.5">
+                <p class="font-bold text-slate-600">免責聲明及私隱保護聲明 (Disclaimer &amp; Data Privacy Notice)</p>
+                <p>1. <strong>零數據收集（100% 本地運算）：</strong>「HR Buddy HK ｜ HR 好拍檔」為純前端靜態網頁工具。您輸入、貼上或匯入之所有數據均僅於您的本地瀏覽器（Client-side）內進行即時運算，本網站不會、亦無技術架構收集、儲存、傳輸或存取任何用戶數據至任何外部伺服器。</p>
+                <p>2. <strong>用戶合規責任（PDPO）：</strong>用戶在使用本工具前，應自行確保已遵守所屬機構之內部資訊保安政策及香港《個人資料（私隱）條例》（第 486 章），並強烈建議於匯入數據前將所有可識別個人身份的資料（如姓名、身份證號碼、聯絡方式等）完全去識別化（Anonymize）。</p>
+                <p>3. <strong>僅供參考：</strong>本工具所生成之統計數據及預警提示僅供日常人力資源行政及內部管理參考，並不構成任何法律、財務、審計或專業顧問意見。本網站對因使用或依賴有關計算結果而引致的任何直接或間接損失概不承擔責任。</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lightweight Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-5 z-50 translate-y-16 opacity-0 transition-all duration-300 pointer-events-none no-print">
+        <div class="bg-[#0F2942] text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2">
+            <span class="text-teal-400">✓</span>
+            <span id="toastMsg">操作成功</span>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================================
+           SAMPLE DATASET & CONFIGURATION
+           ========================================================================= */
+        const DEPT_BUDGETS = {
+            '資訊科技部 (IT)': 48,
+            '營運及客戶服務部 (Ops & CS)': 86,
+            '市場推廣部 (Marketing)': 31,
+            '財務及行政部 (Finance & Admin)': 40,
+            '業務發展部 (Sales)': 45
+        };
+
+        const EXIT_REASONS = [
+            '薪酬及福利 (Better Pay)',
+            '晉升及發展空間 (Career)',
+            '工作量/壓力 (Workload)',
+            '管理風格/文化 (Culture)',
+            '個人/家庭/移民 (Personal)'
+        ];
+
+        const MONTHS_LABELS = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+
+        function generateSampleDataset() {
+            const records = [];
+            let idCounter = 1;
+            const activeCounts = {
+                '資訊科技部 (IT)': 45,
+                '營運及客戶服務部 (Ops & CS)': 82,
+                '市場推廣部 (Marketing)': 30,
+                '財務及行政部 (Finance & Admin)': 40,
+                '業務發展部 (Sales)': 45
+            };
+            const grades = ['Officer', 'Senior Officer', 'Assistant Manager', 'Manager', 'Senior Manager'];
+
+            // 242 Active Staff
+            Object.entries(activeCounts).forEach(([dept, count]) => {
+                for (let i = 0; i < count; i++) {
+                    const isNewHire = i < Math.round(count * 0.22);
+                    const joinYear = isNewHire ? 2026 : (2019 + (i % 7));
+                    const joinMonth = String(1 + (i % 11)).padStart(2, '0');
+                    const joinDay = String(1 + (i % 27)).padStart(2, '0');
+                    records.push({
+                        staffId: `HK${String(idCounter++).padStart(4, '0')}`,
+                        department: dept,
+                        grade: grades[i % grades.length],
+                        joinDate: `${joinYear}-${joinMonth}-${joinDay}`,
+                        lastDay: '',
+                        turnoverType: '',
+                        exitReason: ''
+                    });
+                }
+            });
+
+            // 36 Leavers in 2026
+            const leaverSpecs = [
+                { dept: '資訊科技部 (IT)', join: '2024-03-10', last: '2026-12-18', type: 'Voluntary', reason: EXIT_REASONS[0] },
+                { dept: '營運及客戶服務部 (Ops & CS)', join: '2026-08-01', last: '2026-12-15', type: 'Voluntary', reason: EXIT_REASONS[2] },
+                { dept: '營運及客戶服務部 (Ops & CS)', join: '2026-10-05', last: '2026-12-22', type: 'Involuntary', reason: EXIT_REASONS[3] },
+                { dept: '市場推廣部 (Marketing)', join: '2025-02-12', last: '2026-12-28', type: 'Voluntary', reason: EXIT_REASONS[1] },
+
+                { dept: '資訊科技部 (IT)', join: '2023-05-01', last: '2026-01-20', type: 'Voluntary', reason: EXIT_REASONS[0] },
+                { dept: '資訊科技部 (IT)', join: '2024-01-15', last: '2026-03-15', type: 'Voluntary', reason: EXIT_REASONS[0] },
+                { dept: '資訊科技部 (IT)', join: '2025-09-01', last: '2026-04-30', type: 'Voluntary', reason: EXIT_REASONS[1] },
+                { dept: '資訊科技部 (IT)', join: '2022-06-01', last: '2026-06-25', type: 'Voluntary', reason: EXIT_REASONS[0] },
+                { dept: '資訊科技部 (IT)', join: '2024-08-12', last: '2026-08-14', type: 'Voluntary', reason: EXIT_REASONS[1] },
+                { dept: '資訊科技部 (IT)', join: '2021-11-01', last: '2026-09-30', type: 'Voluntary', reason: EXIT_REASONS[4] },
+                { dept: '資訊科技部 (IT)', join: '2026-07-01', last: '2026-11-10', type: 'Voluntary', reason: EXIT_REASONS[0] },
+                { dept: '資訊科技部 (IT)', join: '2024-05-01', last: '2026-11-28', type: 'Voluntary', reason: EXIT_REASONS[0] },
+
+                { dept: '營運及客戶服務部 (Ops & CS)', join: '2025-11-01', last: '2026-01-15', type: 'Voluntary', reason: EXIT_REASONS[2] },
+                { dept: '營運及客戶服務部 (Ops & CS)', join: '2025-08-10', last: '2026-02-20', type: 'Voluntary', reason: EXIT_REASONS[0] },
+                { dept: '營運及客戶服務部 (Ops & CS)', join: '2024-04-01', last: '2026-02-28', type: 'Involuntary', reason: EXIT_REASONS[3] },
+                { dept: '營運及客戶服務部 (Ops & CS)', join: '2026-01-05', last: '2026-03-20', type: 'Voluntary', reason: EXIT_REASONS[2] },
+                { dept: '營運及客戶服務部 (Ops & CS)', join: '2025-10-01', last: '2026-04-12', type: 'Voluntary', reason: EXIT_REASONS[0] },
+                { dept: '營運及客戶服務部 (Ops & CS)', join: '2023-09-15', last: '2026-05-18', type: 'Voluntary', reason: EXIT_REASONS[1] },
+                { dept: '營運及客戶服務部 (Ops & CS)', join: '2026-03-01', last: '2026-05-25', type: 'Involuntary', reason: EXIT_REASONS[2] },
+                { dept: '營運及客戶服務部 (Ops & CS)', join: '2025-07-01', last: '2026-06-15', type: 'Voluntary', reason: EXIT_REASONS[0] },
+                { dept: '營運及客戶服務部 (Ops & CS)', join: '2024-02-01', last: '2026-07-10', type: 'Voluntary', reason: EXIT_REASONS[1] },
+                { dept: '營運及客戶服務部 (Ops & CS)', join: '2026-05-01', last: '2026-07-22', type: 'Voluntary', reason: EXIT_REASONS[2] },
+                { dept: '營運及客戶服務部 (Ops & CS)', join: '2025-12-01', last: '2026-08-30', type: 'Voluntary', reason: EXIT_REASONS[0] },
+                { dept: '營運及客戶服務部 (Ops & CS)', join: '2024-06-01', last: '2026-09-18', type: 'Voluntary', reason: EXIT_REASONS[3] },
+                { dept: '營運及客戶服務部 (Ops & CS)', join: '2026-08-01', last: '2026-10-15', type: 'Involuntary', reason: EXIT_REASONS[3] },
+                { dept: '營運及客戶服務部 (Ops & CS)', join: '2025-03-01', last: '2026-10-28', type: 'Voluntary', reason: EXIT_REASONS[0] },
+                { dept: '營運及客戶服務部 (Ops & CS)', join: '2024-11-01', last: '2026-11-20', type: 'Voluntary', reason: EXIT_REASONS[1] },
+
+                { dept: '市場推廣部 (Marketing)', join: '2024-05-01', last: '2026-03-28', type: 'Voluntary', reason: EXIT_REASONS[1] },
+                { dept: '市場推廣部 (Marketing)', join: '2023-02-15', last: '2026-06-30', type: 'Voluntary', reason: EXIT_REASONS[0] },
+                { dept: '市場推廣部 (Marketing)', join: '2022-09-01', last: '2026-10-12', type: 'Voluntary', reason: EXIT_REASONS[4] },
+
+                { dept: '財務及行政部 (Finance & Admin)', join: '2021-04-01', last: '2026-04-20', type: 'Voluntary', reason: EXIT_REASONS[4] },
+                { dept: '財務及行政部 (Finance & Admin)', join: '2023-08-01', last: '2026-08-15', type: 'Voluntary', reason: EXIT_REASONS[0] },
+                { dept: '財務及行政部 (Finance & Admin)', join: '2022-01-10', last: '2026-11-28', type: 'Voluntary', reason: EXIT_REASONS[1] },
+
+                { dept: '業務發展部 (Sales)', join: '2024-07-01', last: '2026-02-14', type: 'Voluntary', reason: EXIT_REASONS[0] },
+                { dept: '業務發展部 (Sales)', join: '2025-11-15', last: '2026-05-10', type: 'Involuntary', reason: EXIT_REASONS[2] },
+                { dept: '業務發展部 (Sales)', join: '2023-04-01', last: '2026-07-30', type: 'Voluntary', reason: EXIT_REASONS[0] }
+            ];
+
+            leaverSpecs.forEach((l, idx) => {
+                records.push({
+                    staffId: `HK${String(idCounter++).padStart(4, '0')}`,
+                    department: l.dept,
+                    grade: grades[idx % grades.length],
+                    joinDate: l.join,
+                    lastDay: l.last,
+                    turnoverType: l.type,
+                    exitReason: l.reason
+                });
+            });
+
+            return records;
+        }
+
+        let currentDataset = generateSampleDataset();
+        let currentDeptFilter = 'ALL';
+        let chartInstances = { trend: null, dept: null, tenure: null, reasons: null };
+
+        /* =========================================================================
+           UI HELPERS (EXCO MODE, PRIVACY GUIDE, PASTE MODAL, TOAST)
+           ========================================================================= */
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            el.classList.remove('translate-y-16', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('translate-y-16', 'opacity-0'), 2800);
+        }
+
+        function toggleExcoMode(enable) {
+            document.body.classList.toggle('exco-mode', enable);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            // Trigger chart resize so canvas adapts smoothly
+            setTimeout(() => {
+                Object.values(chartInstances).forEach(ch => { if (ch) ch.resize(); });
+            }, 120);
+            if (enable) showToast('已進入 ExCo 簡報模式（按 Esc 鍵退出）');
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                if (!document.getElementById('pasteModal').classList.contains('hidden')) {
+                    closePasteModal();
+                } else if (document.body.classList.contains('exco-mode')) {
+                    toggleExcoMode(false);
+                }
+            }
+        });
+
+        function togglePrivacyGuide() {
+            const content = document.getElementById('privacyGuideContent');
+            const arrow = document.getElementById('privacyGuideArrow');
+            const isHidden = content.classList.toggle('hidden');
+            arrow.textContent = isHidden ? '▼' : '▲';
+        }
+
+        function openPasteModal() {
+            const m = document.getElementById('pasteModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            document.getElementById('excelPasteArea').focus();
+        }
+
+        function closePasteModal() {
+            const m = document.getElementById('pasteModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function downloadChartPng(canvasId, filename) {
+            const srcCanvas = document.getElementById(canvasId);
+            if (!srcCanvas) return;
+            // Draw onto a white-background offscreen canvas so PNG is clean in PowerPoint
+            const exportCanvas = document.createElement('canvas');
+            exportCanvas.width = srcCanvas.width;
+            exportCanvas.height = srcCanvas.height;
+            const ctx = exportCanvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+            ctx.drawImage(srcCanvas, 0, 0);
+
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = exportCanvas.toDataURL('image/png', 1.0);
+            link.click();
+            showToast(`已下載高清白底圖表 (${filename})`);
+        }
+
+        function parseDateSafe(str) {
+            if (!str) return null;
+            const d = new Date(str.trim());
+            return isNaN(d.getTime()) ? null : d;
+        }
+
+        function monthsBetween(d1, d2) {
+            if (!d1 || !d2) return 0;
+            return (d2.getTime() - d1.getTime()) / (1000 * 60 * 60 * 24 * 30.4375);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        /* =========================================================================
+           DASHBOARD COMPUTATION & RENDERING
+           ========================================================================= */
+        function updateDashboard() {
+            const filtered = currentDeptFilter === 'ALL'
+                ? currentDataset
+                : currentDataset.filter(r => r.department === currentDeptFilter);
+
+            document.getElementById('excoFilterLabel').textContent =
+                `篩選範圍：${currentDeptFilter === 'ALL' ? '全公司 (All Departments)' : currentDeptFilter}`;
+
+            const activeStaff = filtered.filter(r => !r.lastDay);
+            const leavers = filtered.filter(r => !!r.lastDay);
+
+            const uniqueDepts = [...new Set(currentDataset.map(r => r.department))];
+            let budgetTotal = 0;
+            if (currentDeptFilter === 'ALL') {
+                uniqueDepts.forEach(d => {
+                    budgetTotal += DEPT_BUDGETS[d] || currentDataset.filter(r => r.department === d && !r.lastDay).length;
+                });
+            } else {
+                budgetTotal = DEPT_BUDGETS[currentDeptFilter] || activeStaff.length;
+            }
+
+            const activeCount = activeStaff.length;
+            const vacancyCount = Math.max(0, budgetTotal - activeCount);
+            const vacancyRate = budgetTotal > 0 ? ((vacancyCount / budgetTotal) * 100).toFixed(1) : '0.0';
+
+            let latestMonthIdx = 11;
+            const leaverDates = leavers.map(l => parseDateSafe(l.lastDay)).filter(Boolean);
+            if (leaverDates.length > 0) {
+                latestMonthIdx = Math.max(...leaverDates.map(d => d.getMonth()));
+            }
+
+            const monthlyLeavers = leavers.filter(l => {
+                const d = parseDateSafe(l.lastDay);
+                return d && d.getMonth() === latestMonthIdx;
+            });
+            const monthlyVol = monthlyLeavers.filter(l => (l.turnoverType || '').toLowerCase() !== 'involuntary').length;
+            const monthlyInvol = monthlyLeavers.length - monthlyVol;
+            const monthlyRate = activeCount > 0 ? ((monthlyLeavers.length / activeCount) * 100).toFixed(2) : '0.00';
+
+            const ytdRateNum = activeCount > 0 ? (leavers.length / activeCount) * 100 : 0;
+
+            const earlyLeavers = leavers.filter(l => {
+                const j = parseDateSafe(l.joinDate);
+                const ld = parseDateSafe(l.lastDay);
+                return j && ld && monthsBetween(j, ld) < 12;
+            });
+            const newHiresActive = activeStaff.filter(a => {
+                const j = parseDateSafe(a.joinDate);
+                return j && j.getFullYear() >= 2026;
+            }).length;
+            const earlyBase = newHiresActive + earlyLeavers.length;
+            const earlyRateNum = earlyBase > 0 ? (earlyLeavers.length / earlyBase) * 100 : 0;
+            const earlyShare = leavers.length > 0 ? Math.round((earlyLeavers.length / leavers.length) * 100) : 0;
+
+            // Update KPI Cards
+            document.getElementById('kpiActive').textContent = activeCount;
+            document.getElementById('kpiBudget').textContent = `/ ${budgetTotal} 人`;
+            document.getElementById('kpiVacancyBadge').textContent = `空缺率 ${vacancyRate}%`;
+            document.getElementById('kpiVacancyCount').textContent = `${vacancyCount} 個空缺`;
+
+            document.getElementById('kpiMonthlyRate').textContent = `${monthlyRate}%`;
+            document.getElementById('kpiMonthlySplit').textContent = `自願 ${monthlyVol} ｜ 非自願 ${monthlyInvol}`;
+            document.getElementById('kpiMonthlyTotal').textContent = `共 ${monthlyLeavers.length} 人離職`;
+
+            document.getElementById('kpiYtdRate').textContent = `${ytdRateNum.toFixed(1)}%`;
+            document.getElementById('kpiYtdCount').textContent = `全年 ${leavers.length} 人`;
+            const ytdBadge = document.getElementById('kpiYtdBadge');
+            if (ytdRateNum > 15) {
+                ytdBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full font-bold bg-rose-100 text-rose-700';
+                ytdBadge.textContent = '🔴 超出目標上限';
+            } else if (ytdRateNum >= 12) {
+                ytdBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800';
+                ytdBadge.textContent = '🟡 接近上限';
+            } else {
+                ytdBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-700';
+                ytdBadge.textContent = '🟢 健康水平';
+            }
+
+            document.getElementById('kpiEarlyRate').textContent = `${earlyRateNum.toFixed(1)}%`;
+            document.getElementById('kpiEarlyCount').textContent = `佔離職 ${earlyShare}%`;
+            const earlyBadge = document.getElementById('kpiEarlyBadge');
+            if (earlyRateNum >= 18) {
+                earlyBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full font-bold bg-rose-100 text-rose-700';
+                earlyBadge.textContent = '🔴 需檢視 Onboarding';
+            } else if (earlyRateNum >= 10) {
+                earlyBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800';
+                earlyBadge.textContent = '🟡 留意新人適應';
+            } else {
+                earlyBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-700';
+                earlyBadge.textContent = '🟢 新人留任理想';
+            }
+
+            renderTrendChart(leavers, activeCount);
+            renderDeptChart();
+            renderTenureChart(leavers);
+            renderReasonsChart(leavers);
+            renderDeptTable(latestMonthIdx);
+        }
+
+        function renderTrendChart(leavers, activeCount) {
+            const volMonthly = Array(12).fill(0);
+            const involMonthly = Array(12).fill(0);
+            const denom = Math.max(1, activeCount);
+
+            leavers.forEach(l => {
+                const d = parseDateSafe(l.lastDay);
+                if (!d) return;
+                const m = d.getMonth();
+                if ((l.turnoverType || '').toLowerCase() === 'involuntary') involMonthly[m]++;
+                else volMonthly[m]++;
+            });
+
+            const volPct = volMonthly.map(c => Number(((c / denom) * 100).toFixed(2)));
+            const involPct = involMonthly.map(c => Number(((c / denom) * 100).toFixed(2)));
+
+            if (chartInstances.trend) chartInstances.trend.destroy();
+            chartInstances.trend = new Chart(document.getElementById('trendChart'), {
+                type: 'line',
+                data: {
+                    labels: MONTHS_LABELS,
+                    datasets: [
+                        {
+                            label: '自願離職 (Voluntary %)',
+                            data: volPct,
+                            borderColor: '#0F2942',
+                            backgroundColor: 'rgba(15, 41, 66, 0.08)',
+                            borderWidth: 2.5,
+                            tension: 0.35,
+                            fill: true,
+                            pointRadius: 3.5,
+                            pointBackgroundColor: '#0F2942'
+                        },
+                        {
+                            label: '非自願離職 (Involuntary %)',
+                            data: involPct,
+                            borderColor: '#0D9488',
+                            borderWidth: 2,
+                            tension: 0.35,
+                            fill: false,
+                            pointRadius: 3,
+                            pointBackgroundColor: '#0D9488'
+                        },
+                        {
+                            label: '月度警戒線 (1.5%)',
+                            data: Array(12).fill(1.5),
+                            borderColor: '#E11D48',
+                            borderWidth: 1.5,
+                            borderDash: [6, 4],
+                            pointRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+                        tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y}%` } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: v => v + '%', font: { size: 11 } }, grid: { color: '#f1f5f9' } },
+                        x: { ticks: { font: { size: 11 } }, grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function renderDeptChart() {
+            const depts = [...new Set(currentDataset.map(r => r.department))];
+            const stats = depts.map(dept => {
+                const act = currentDataset.filter(r => r.department === dept && !r.lastDay).length;
+                const lv = currentDataset.filter(r => r.department === dept && !!r.lastDay).length;
+                const rate = act > 0 ? Number(((lv / act) * 100).toFixed(1)) : 0;
+                return { dept, rate };
+            }).sort((a, b) => b.rate - a.rate);
+
+            const colors = stats.map(s => {
+                if (currentDeptFilter !== 'ALL' && s.dept !== currentDeptFilter) return '#cbd5e1';
+                if (s.rate >= 18) return '#E11D48';     // Red >= 18%
+                if (s.rate >= 12) return '#F59E0B';     // Amber 12 - 17.9%
+                return '#0D9488';                       // Teal < 12%
+            });
+
+            if (chartInstances.dept) chartInstances.dept.destroy();
+            chartInstances.dept = new Chart(document.getElementById('deptChart'), {
+                type: 'bar',
+                data: {
+                    labels: stats.map(s => s.dept.split(' ')[0]),
+                    datasets: [{
+                        label: '年度流失率 (YTD %)',
+                        data: stats.map(s => s.rate),
+                        backgroundColor: colors,
+                        borderRadius: 8,
+                        barThickness: 24
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: ctx => `年度流失率: ${ctx.parsed.x}%` } }
+                    },
+                    scales: {
+                        x: { beginAtZero: true, ticks: { callback: v => v + '%', font: { size: 11 } }, grid: { color: '#f1f5f9' } },
+                        y: { ticks: { font: { size: 11, weight: 'bold' } }, grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function renderTenureChart(leavers) {
+            const buckets = [0, 0, 0, 0];
+            leavers.forEach(l => {
+                const j = parseDateSafe(l.joinDate);
+                const ld = parseDateSafe(l.lastDay);
+                if (!j || !ld) return;
+                const m = monthsBetween(j, ld);
+                if (m < 3) buckets[0]++;
+                else if (m < 12) buckets[1]++;
+                else if (m < 36) buckets[2]++;
+                else buckets[3]++;
+            });
+
+            if (chartInstances.tenure) chartInstances.tenure.destroy();
+            chartInstances.tenure = new Chart(document.getElementById('tenureChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['<3 個月', '3 個月–1 年', '1–3 年', '3 年以上'],
+                    datasets: [{
+                        data: buckets,
+                        backgroundColor: ['#E11D48', '#F59E0B', '#0F2942', '#0D9488'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: { position: 'right', labels: { boxWidth: 12, padding: 14, font: { size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => {
+                                    const total = buckets.reduce((a, b) => a + b, 0) || 1;
+                                    const pct = Math.round((ctx.parsed / total) * 100);
+                                    return `${ctx.label}: ${ctx.parsed} 人 (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderReasonsChart(leavers) {
+            const counts = {};
+            leavers.forEach(l => {
+                const r = (l.exitReason || '其他原因').trim();
+                counts[r] = (counts[r] || 0) + 1;
+            });
+
+            const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            const total = leavers.length || 1;
+
+            if (chartInstances.reasons) chartInstances.reasons.destroy();
+            chartInstances.reasons = new Chart(document.getElementById('reasonsChart'), {
+                type: 'bar',
+                data: {
+                    labels: sorted.map(([r]) => r),
+                    datasets: [{
+                        label: '佔離職人數比例 (%)',
+                        data: sorted.map(([, c]) => Number(((c / total) * 100).toFixed(1))),
+                        backgroundColor: ['#0F2942', '#1d4ed8', '#0D9488', '#6366f1', '#94a3b8'],
+                        borderRadius: 8,
+                        barThickness: 22
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: ctx => `佔比: ${ctx.parsed.x}%` } }
+                    },
+                    scales: {
+                        x: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%', font: { size: 11 } }, grid: { color: '#f1f5f9' } },
+                        y: { ticks: { font: { size: 11 } }, grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function renderDeptTable(latestMonthIdx) {
+            const tbody = document.getElementById('deptTableBody');
+            const depts = currentDeptFilter === 'ALL'
+                ? [...new Set(currentDataset.map(r => r.department))]
+                : [currentDeptFilter];
+
+            tbody.innerHTML = depts.map(dept => {
+                const act = currentDataset.filter(r => r.department === dept && !r.lastDay).length;
+                const budget = DEPT_BUDGETS[dept] || act;
+                const vacancy = Math.max(0, budget - act);
+                const deptLeavers = currentDataset.filter(r => r.department === dept && !!r.lastDay);
+                const monthLeavers = deptLeavers.filter(l => {
+                    const d = parseDateSafe(l.lastDay);
+                    return d && d.getMonth() === latestMonthIdx;
+                }).length;
+                const ytdNum = act > 0 ? (deptLeavers.length / act) * 100 : 0;
+
+                let statusHtml = '';
+                if (ytdNum >= 18) {
+                    statusHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">🔴 偏高</span>`;
+                } else if (ytdNum >= 12) {
+                    statusHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">🟡 留意</span>`;
+                } else {
+                    statusHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">🟢 穩健</span>`;
+                }
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="px-5 py-3.5 font-bold text-[#0F2942]">${escapeHtml(dept)}</td>
+                        <td class="px-4 py-3.5 text-center font-semibold text-slate-700">${act}</td>
+                        <td class="px-4 py-3.5 text-center ${vacancy > 0 ? 'font-bold text-amber-600' : 'text-slate-400'}">${vacancy}</td>
+                        <td class="px-4 py-3.5 text-center font-semibold text-slate-700">${monthLeavers}</td>
+                        <td class="px-4 py-3.5 text-center font-extrabold ${ytdNum >= 18 ? 'text-rose-600' : ytdNum >= 12 ? 'text-amber-600' : 'text-[#0D9488]'}">${ytdNum.toFixed(1)}%</td>
+                        <td class="px-5 py-3.5">${statusHtml}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        /* =========================================================================
+           CLIENT-SIDE DATA PARSING (EXCEL TAB-SEPARATED & CSV)
+           ========================================================================= */
+        function parseTabularText(text) {
+            const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim().length > 0);
+            if (lines.length === 0) return [];
+
+            // Detect delimiter: Tab (Excel copy-paste) vs Comma (CSV)
+            const isTab = lines[0].includes('\t');
+            const records = [];
+
+            lines.forEach((line, idx) => {
+                const cols = isTab
+                    ? line.split('\t').map(c => c.trim())
+                    : (line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)|(?<=,)(?=,)|(?<=^)(?=,)|(?<=,)(?=$)/g) || line.split(',')).map(c => (c || '').replace(/^"|"$/g, '').trim());
+
+                // Skip header row if detected
+                if (idx === 0 && /staff|dept|部門|員工/i.test(cols[0] + cols[1])) return;
+                if (!cols[0] && !cols[1]) return;
+
+                records.push({
+                    staffId: cols[0] || `EMP${idx + 1}`,
+                    department: cols[1] || '未分類部門',
+                    grade: cols[2] || 'General',
+                    joinDate: cols[3] || '',
+                    lastDay: cols[4] || '',
+                    turnoverType: cols[5] || (cols[4] ? 'Voluntary' : ''),
+                    exitReason: cols[6] || (cols[4] ? '其他原因' : '')
+                });
+            });
+            return records;
+        }
+
+        function applyUserDataset(parsed, sourceLabel) {
+            if (!parsed || parsed.length === 0) {
+                showToast('未能解析有效數據，請檢查欄位格式');
+                return false;
+            }
+            currentDataset = parsed;
+            refreshDeptDropdown();
+            const badge = document.getElementById('dataStatusBadge');
+            badge.className = 'inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold bg-teal-50 text-[#0D9488] border border-teal-200';
+            badge.textContent = `🟢 已載入您的本地數據（不經伺服器 · ${parsed.length} 筆）`;
+            updateDashboard();
+            showToast(`成功載入 ${parsed.length} 筆本地數據（${sourceLabel}）`);
+            return true;
+        }
+
+        function processPastedExcel() {
+            const raw = document.getElementById('excelPasteArea').value;
+            const parsed = parseTabularText(raw);
+            if (applyUserDataset(parsed, 'Excel 貼上')) {
+                document.getElementById('excelPasteArea').value = '';
+                closePasteModal();
+            }
+        }
+
+        function downloadCsvTemplate() {
+            const headers = ['Staff_ID', 'Department', 'Grade', 'Join_Date', 'Last_Day', 'Exit_Type', 'Exit_Reason'];
+            const sampleRows = [
+                ['HK0001', '資訊科技部 (IT)', 'Senior Officer', '2024-03-10', '', '', ''],
+                ['HK0002', '資訊科技部 (IT)', 'Manager', '2023-05-01', '2026-12-18', 'Voluntary', '薪酬及福利 (Better Pay)'],
+                ['HK0003', '營運及客戶服務部 (Ops & CS)', 'Officer', '2026-08-01', '2026-12-15', 'Voluntary', '工作量/壓力 (Workload)'],
+                ['HK0004', '財務及行政部 (Finance & Admin)', 'Assistant Manager', '2022-01-10', '', '', '']
+            ];
+            const csvLines = [headers.join(','), ...sampleRows.map(r => r.map(v => `"${v}"`).join(','))];
+            const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'HR_Buddy_Turnover_Template.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('已下載 CSV 範本（UTF-8 BOM，支援 Excel 直接開啟）');
+        }
+
+        function refreshDeptDropdown() {
+            const select = document.getElementById('deptFilter');
+            const depts = [...new Set(currentDataset.map(r => r.department))];
+            select.innerHTML = `<option value="ALL">全公司 (All Departments)</option>` +
+                depts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+            currentDeptFilter = 'ALL';
+        }
+
+        function resetToSampleData() {
+            currentDataset = generateSampleDataset();
+            refreshDeptDropdown();
+            const badge = document.getElementById('dataStatusBadge');
+            badge.className = 'inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200';
+            badge.textContent = '目前顯示：模擬範例數據';
+            document.getElementById('csvUploadInput').value = '';
+            updateDashboard();
+            showToast('已清除本地數據並重回模擬範例');
+        }
+
+        /* =========================================================================
+           INITIALIZATION
+           ========================================================================= */
+        document.addEventListener('DOMContentLoaded', () => {
+            refreshDeptDropdown();
+
+            document.getElementById('deptFilter').addEventListener('change', e => {
+                currentDeptFilter = e.target.value;
+                updateDashboard();
+            });
+
+            document.getElementById('csvUploadInput').addEventListener('change', e => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const parsed = parseTabularText(ev.target.result);
+                    applyUserDataset(parsed, file.name);
+                };
+                reader.readAsText(file, 'UTF-8');
+            });
+
+            updateDashboard();
+        });
+    </script>
+</body>
+</html>
