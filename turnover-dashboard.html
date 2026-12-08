@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>流失率計算器 - 3 分鐘將零散 Excel 轉化為 ExCo 級別 Board-Ready 儀表板 ｜ HR Buddy HK</title>
-    <meta name="description" content="3 分鐘將零散 Excel 轉化為 ExCo 級別 Board-Ready 儀表板。100% 瀏覽器本地運算、零雲端上傳、支援斷網使用。">
+    <title>HR MANAGER最強兵器 - 流失率計算器 - 3 分鐘將零散 Excel 轉化為 ExCo 級別 Board-Ready Dashboard ｜ HR Buddy HK</title>
+    <meta name="description" content="3 分鐘將零散 Excel 轉化為 ExCo 級別 Board-Ready Dashboard。100% 瀏覽器本地運算、零雲端上傳、支援斷網使用。">
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -152,9 +152,9 @@
                     <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-[#0D9488] text-xs font-bold mb-2.5">
                         <span>🔒 100% 瀏覽器本地運算 · 零雲端上傳 · 支援斷網使用</span>
                     </div>
-                    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0F2942] tracking-tight">流失率計算器</h1>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0F2942] tracking-tight">HR MANAGER最強兵器 - 流失率計算器</h1>
                     <p class="text-sm sm:text-base text-slate-600 mt-1 font-medium">
-                        3 分鐘將零散 Excel 轉化為 ExCo 級別 Board-Ready 儀表板
+                        3 分鐘將零散 Excel 轉化為 ExCo 級別 Board-Ready Dashboard
                     </p>
                 </div>
             </div>
@@ -168,20 +168,20 @@
                         Confidential · 僅供內部管理層參閱 (For ExCo Review)
                     </span>
                     <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0F2942] tracking-tight">
-                        月度人手及流失率儀表板 <span class="text-base sm:text-lg font-semibold text-slate-500">(Headcount &amp; Turnover Dashboard)</span>
+                        月度人手及流失率 Dashboard <span class="text-base sm:text-lg font-semibold text-slate-500">(Headcount &amp; Turnover Dashboard)</span>
                     </h1>
                 </div>
                 <div class="text-left sm:text-right text-xs text-slate-500 space-y-0.5">
-                    <p class="font-bold text-[#0F2942]">報告期：2026 年 12 月</p>
+                    <p id="excoPeriodLabel" class="font-bold text-[#0F2942]">報告期：2026 年 12 月</p>
                     <p id="excoFilterLabel">篩選範圍：全公司 (All Departments)</p>
                 </div>
             </div>
         </section>
 
-        <!-- DATA IMPORT TOOLBAR & COLLAPSIBLE PRIVACY GUIDE (Hidden in ExCo Mode & Print) -->
-        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4 hide-in-exco no-print">
+        <!-- DATA IMPORT TOOLBAR, DEPARTMENT FILTER PILLS, PRIVACY GUIDE & DATA FILLING INSTRUCTIONS (Hidden in ExCo Mode & Print) -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-5 hide-in-exco no-print">
             <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-                <!-- Left: Department Filter + Status Badge -->
+                <!-- Left: Department Filter Dropdown + Status Badge -->
                 <div class="flex flex-wrap items-center gap-2.5">
                     <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
                         <label for="deptFilter" class="text-xs font-bold text-slate-500 whitespace-nowrap">部門篩選：</label>
@@ -215,15 +215,27 @@
                 </div>
             </div>
 
-            <!-- Collapsible 3-Step Privacy Guide -->
-            <div class="border-t border-slate-100 pt-3">
-                <button type="button" onclick="togglePrivacyGuide()" class="w-full flex items-center justify-between text-left group focus:outline-none">
-                    <span class="text-xs sm:text-sm font-bold text-[#0F2942] group-hover:text-[#0D9488] transition">
-                        🛡️ 保障公司機密：安全使用 3 步曲（點擊展開／收合）
+            <!-- Interactive Department Quick-Filter Pills -->
+            <div class="border-t border-slate-100 pt-3.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-slate-500">🏢 一鍵切換各部門檢視（點擊部門即時篩選 KPI、圖表及明細表）：</span>
+                    <button type="button" id="clearDeptFilterBtn" onclick="setDeptFilter('ALL')"
+                        class="hidden text-xs font-bold text-[#0D9488] hover:underline">
+                        重設為全公司
+                    </button>
+                </div>
+                <div id="deptFilterPills" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Always-Visible 3-Step Privacy Guide -->
+            <div class="border-t border-slate-100 pt-4 space-y-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs sm:text-sm font-extrabold text-[#0F2942]">
+                        🛡️ 保障公司機密：安全使用 3 步曲
                     </span>
-                    <span id="privacyGuideArrow" class="text-xs font-bold text-slate-400 transition-transform duration-200">▼</span>
-                </button>
-                <div id="privacyGuideContent" class="hidden mt-3 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-600">
+                    <span class="px-2 py-0.5 rounded-full bg-teal-50 text-[#0D9488] text-[11px] font-bold border border-teal-200/80">PDPO 合規指引</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-600">
                     <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
                         <p class="font-bold text-[#0F2942] mb-1">1. 切勿輸入個人識別資料（Zero PII）</p>
                         <p class="leading-relaxed">本工具不需要員工姓名、香港身份證號碼、電話或電郵。匯入前請先刪除姓名欄，僅保留員工代號（如 001）、部門、日期及離職原因。</p>
@@ -235,6 +247,90 @@
                     <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
                         <p class="font-bold text-[#0F2942] mb-1">3. 用完即清，不留痕跡</p>
                         <p class="leading-relaxed">關閉瀏覽器分頁或點擊「🗑️ 清除數據／重回範例」按鈕後，所有暫存資料會即時從記憶體中徹底銷毀。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Data Filling Instructions -->
+            <div class="border-t border-slate-100 pt-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-xs sm:text-sm font-extrabold text-[#0F2942]">
+                        📝 數據填寫及匯入詳細教學（How to Fill &amp; Import Your Data）
+                    </h2>
+                    <span class="text-[11px] font-semibold text-slate-500">建議先按上方「⬇️ 下載 CSV 範本」作標準格式參考</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+                    <!-- 7 Columns Reference Table -->
+                    <div class="lg:col-span-8 overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-[11px] font-bold text-slate-600 border-b border-slate-200">
+                                    <th class="px-3 py-2">欄位順序</th>
+                                    <th class="px-3 py-2">欄位名稱</th>
+                                    <th class="px-3 py-2">是否必填</th>
+                                    <th class="px-3 py-2">填寫格式及範例</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-600">
+                                <tr>
+                                    <td class="px-3 py-2 font-bold text-[#0F2942]">第 1 欄</td>
+                                    <td class="px-3 py-2 font-mono font-semibold text-[#0F2942]">Staff_ID</td>
+                                    <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-teal-50 text-[#0D9488] font-bold text-[10px]">必填</span></td>
+                                    <td class="px-3 py-2">員工編號／代號（切勿填姓名），例：<code class="bg-slate-100 px-1 rounded">HK0001</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-bold text-[#0F2942]">第 2 欄</td>
+                                    <td class="px-3 py-2 font-mono font-semibold text-[#0F2942]">Department</td>
+                                    <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-teal-50 text-[#0D9488] font-bold text-[10px]">必填</span></td>
+                                    <td class="px-3 py-2">部門名稱（同部門寫法須一致，以便正確分組），例：<code class="bg-slate-100 px-1 rounded">IT</code>、<code class="bg-slate-100 px-1 rounded">Sales</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-bold text-[#0F2942]">第 3 欄</td>
+                                    <td class="px-3 py-2 font-mono font-semibold text-[#0F2942]">Grade</td>
+                                    <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-semibold text-[10px]">選填</span></td>
+                                    <td class="px-3 py-2">職級，例：<code class="bg-slate-100 px-1 rounded">Officer</code>、<code class="bg-slate-100 px-1 rounded">Manager</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-bold text-[#0F2942]">第 4 欄</td>
+                                    <td class="px-3 py-2 font-mono font-semibold text-[#0F2942]">Join_Date</td>
+                                    <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-teal-50 text-[#0D9488] font-bold text-[10px]">必填</span></td>
+                                    <td class="px-3 py-2">入職日期，必須為 <code class="bg-slate-100 px-1 rounded">YYYY-MM-DD</code>（用於計算年資及新人首年流失率），例：<code class="bg-slate-100 px-1 rounded">2024-03-10</code></td>
+                                </tr>
+                                <tr class="bg-amber-50/40">
+                                    <td class="px-3 py-2 font-bold text-[#0F2942]">第 5 欄</td>
+                                    <td class="px-3 py-2 font-mono font-semibold text-[#0F2942]">Last_Day</td>
+                                    <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">離職必填</span></td>
+                                    <td class="px-3 py-2"><strong>在職員工請留空</strong>；離職員工填最後受僱日 <code class="bg-slate-100 px-1 rounded">YYYY-MM-DD</code>，例：<code class="bg-slate-100 px-1 rounded">2026-12-18</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-bold text-[#0F2942]">第 6 欄</td>
+                                    <td class="px-3 py-2 font-mono font-semibold text-[#0F2942]">Exit_Type</td>
+                                    <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">離職選填</span></td>
+                                    <td class="px-3 py-2">填 <code class="bg-slate-100 px-1 rounded">Voluntary</code>（自願）或 <code class="bg-slate-100 px-1 rounded">Involuntary</code>（非自願）；留空預設為自願離職</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-bold text-[#0F2942]">第 7 欄</td>
+                                    <td class="px-3 py-2 font-mono font-semibold text-[#0F2942]">Exit_Reason</td>
+                                    <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">離職選填</span></td>
+                                    <td class="px-3 py-2">離職主因（用於生成 Top 5 圖表），例：<code class="bg-slate-100 px-1 rounded">薪酬及福利 (Better Pay)</code>、<code class="bg-slate-100 px-1 rounded">晉升及發展空間</code></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Quick Steps & Tips -->
+                    <div class="lg:col-span-4 rounded-xl bg-teal-50/60 border border-teal-200/80 p-4 space-y-2.5 text-slate-700">
+                        <p class="font-extrabold text-[#0F2942]">⚡ 2 種最快匯入方法：</p>
+                        <ol class="space-y-1.5 list-decimal list-inside leading-relaxed">
+                            <li><strong>方法 A（Excel 直接複製貼上）：</strong>在 Excel 依上述 7 欄順序排好在職＋離職名單（全選含標題列亦可）→ 按 <code class="bg-white px-1 rounded border border-teal-200">Ctrl+C</code> → 點擊「<strong>📋 從 Excel 直接貼上</strong>」→ 貼上並按生成。</li>
+                            <li><strong>方法 B（上傳 CSV 檔）：</strong>先按「<strong>⬇️ 下載 CSV 範本</strong>」用 Excel 填妥並另存為 <strong>CSV UTF-8</strong> → 按「<strong>⬆️ 上傳 CSV</strong>」匯入。</li>
+                        </ol>
+                        <div class="pt-2 border-t border-teal-200/70 text-[11px] text-slate-600 space-y-1">
+                            <p class="font-bold text-[#0F2942]">💡 計算注意事項：</p>
+                            <p>• <strong>必須同時包含「在職員工」及「該年度離職員工」</strong>，否則流失率分母會不準確。</p>
+                            <p>• 日期建議統一為 <code class="bg-white px-1 rounded">YYYY-MM-DD</code>，系統會自動偵測最新報告年份及月份。</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -269,7 +365,7 @@
                 <div>
                     <div class="flex items-baseline gap-1.5">
                         <span id="kpiMonthlyRate" class="text-3xl font-extrabold text-[#0F2942]">1.65%</span>
-                        <span class="text-xs font-medium text-slate-400">2026年12月</span>
+                        <span id="kpiMonthlyPeriod" class="text-xs font-medium text-slate-400">2026年12月</span>
                     </div>
                     <div class="mt-2.5 flex items-center justify-between text-xs">
                         <span id="kpiMonthlySplit" class="inline-flex items-center px-2 py-0.5 rounded-full font-semibold bg-teal-50 text-[#0D9488]">自願 3 ｜ 非自願 1</span>
@@ -447,7 +543,7 @@
                 <span class="text-[11px] font-semibold text-[#0D9488]">🔒 所有貼上的數據 100% 僅在您的瀏覽器本地運算</span>
                 <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
                     <button type="button" onclick="closePasteModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">取消</button>
-                    <button type="button" onclick="processPastedExcel()" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#0D9488] hover:bg-[#0f766e] transition shadow-sm">即時生成儀表板</button>
+                    <button type="button" onclick="processPastedExcel()" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#0D9488] hover:bg-[#0f766e] transition shadow-sm">即時生成 Dashboard</button>
                 </div>
             </div>
         </div>
@@ -626,11 +722,41 @@
             }
         });
 
-        function togglePrivacyGuide() {
-            const content = document.getElementById('privacyGuideContent');
-            const arrow = document.getElementById('privacyGuideArrow');
-            const isHidden = content.classList.toggle('hidden');
-            arrow.textContent = isHidden ? '▼' : '▲';
+        function setDeptFilter(dept) {
+            currentDeptFilter = dept;
+            const select = document.getElementById('deptFilter');
+            if (select) select.value = dept;
+            renderDeptFilterPills();
+            updateDashboard();
+        }
+
+        function renderDeptFilterPills() {
+            const container = document.getElementById('deptFilterPills');
+            if (!container) return;
+            const depts = [...new Set(currentDataset.map(r => r.department))];
+            const clearBtn = document.getElementById('clearDeptFilterBtn');
+            if (clearBtn) clearBtn.classList.toggle('hidden', currentDeptFilter === 'ALL');
+
+            const allActive = currentDeptFilter === 'ALL';
+            const pills = [
+                `<button type="button" onclick="setDeptFilter('ALL')"
+                    class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${allActive ? 'bg-[#0F2942] text-white border-[#0F2942] shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-[#0D9488] hover:text-[#0D9488]'}">
+                    全公司 (${currentDataset.filter(r => !r.lastDay).length} 人)
+                </button>`
+            ];
+
+            depts.forEach(d => {
+                const isActive = currentDeptFilter === d;
+                const count = currentDataset.filter(r => r.department === d && !r.lastDay).length;
+                const safeArg = d.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                pills.push(`
+                    <button type="button" onclick="setDeptFilter('${safeArg}')"
+                        class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${isActive ? 'bg-[#0D9488] text-white border-[#0D9488] shadow-sm font-bold' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#0D9488] hover:text-[#0D9488]'}">
+                        ${escapeHtml(d)} <span class="opacity-75">(${count})</span>
+                    </button>
+                `);
+            });
+            container.innerHTML = pills.join('');
         }
 
         function openPasteModal() {
@@ -694,7 +820,30 @@
                 `篩選範圍：${currentDeptFilter === 'ALL' ? '全公司 (All Departments)' : currentDeptFilter}`;
 
             const activeStaff = filtered.filter(r => !r.lastDay);
-            const leavers = filtered.filter(r => !!r.lastDay);
+            const allLeaversInFilter = filtered.filter(r => !!r.lastDay);
+
+            // Detect latest reporting year & month dynamically from dataset
+            const allDatasetLeaverDates = currentDataset
+                .filter(r => !!r.lastDay)
+                .map(l => parseDateSafe(l.lastDay))
+                .filter(Boolean);
+            let reportYear = new Date().getFullYear();
+            let latestMonthIdx = 11;
+            if (allDatasetLeaverDates.length > 0) {
+                const maxTime = Math.max(...allDatasetLeaverDates.map(d => d.getTime()));
+                const latestDate = new Date(maxTime);
+                reportYear = latestDate.getFullYear();
+                latestMonthIdx = latestDate.getMonth();
+            }
+
+            // Filter leavers to the detected reportYear for accurate YTD & 12-month trend
+            const leavers = allLeaversInFilter.filter(l => {
+                const d = parseDateSafe(l.lastDay);
+                return !d || d.getFullYear() === reportYear;
+            });
+
+            document.getElementById('excoPeriodLabel').textContent = `報告期：${reportYear} 年 ${latestMonthIdx + 1} 月`;
+            document.getElementById('kpiMonthlyPeriod').textContent = `${reportYear}年${latestMonthIdx + 1}月`;
 
             const uniqueDepts = [...new Set(currentDataset.map(r => r.department))];
             let budgetTotal = 0;
@@ -710,15 +859,9 @@
             const vacancyCount = Math.max(0, budgetTotal - activeCount);
             const vacancyRate = budgetTotal > 0 ? ((vacancyCount / budgetTotal) * 100).toFixed(1) : '0.0';
 
-            let latestMonthIdx = 11;
-            const leaverDates = leavers.map(l => parseDateSafe(l.lastDay)).filter(Boolean);
-            if (leaverDates.length > 0) {
-                latestMonthIdx = Math.max(...leaverDates.map(d => d.getMonth()));
-            }
-
             const monthlyLeavers = leavers.filter(l => {
                 const d = parseDateSafe(l.lastDay);
-                return d && d.getMonth() === latestMonthIdx;
+                return d && d.getFullYear() === reportYear && d.getMonth() === latestMonthIdx;
             });
             const monthlyVol = monthlyLeavers.filter(l => (l.turnoverType || '').toLowerCase() !== 'involuntary').length;
             const monthlyInvol = monthlyLeavers.length - monthlyVol;
@@ -733,7 +876,7 @@
             });
             const newHiresActive = activeStaff.filter(a => {
                 const j = parseDateSafe(a.joinDate);
-                return j && j.getFullYear() >= 2026;
+                return j && j.getFullYear() >= reportYear;
             }).length;
             const earlyBase = newHiresActive + earlyLeavers.length;
             const earlyRateNum = earlyBase > 0 ? (earlyLeavers.length / earlyBase) * 100 : 0;
@@ -778,10 +921,10 @@
             }
 
             renderTrendChart(leavers, activeCount);
-            renderDeptChart();
+            renderDeptChart(reportYear);
             renderTenureChart(leavers);
             renderReasonsChart(leavers);
-            renderDeptTable(latestMonthIdx);
+            renderDeptTable(reportYear, latestMonthIdx);
         }
 
         function renderTrendChart(leavers, activeCount) {
@@ -853,11 +996,15 @@
             });
         }
 
-        function renderDeptChart() {
+        function renderDeptChart(reportYear) {
             const depts = [...new Set(currentDataset.map(r => r.department))];
             const stats = depts.map(dept => {
                 const act = currentDataset.filter(r => r.department === dept && !r.lastDay).length;
-                const lv = currentDataset.filter(r => r.department === dept && !!r.lastDay).length;
+                const lv = currentDataset.filter(r => {
+                    if (r.department !== dept || !r.lastDay) return false;
+                    const d = parseDateSafe(r.lastDay);
+                    return !d || d.getFullYear() === reportYear;
+                }).length;
                 const rate = act > 0 ? Number(((lv / act) * 100).toFixed(1)) : 0;
                 return { dept, rate };
             }).sort((a, b) => b.rate - a.rate);
@@ -982,7 +1129,7 @@
             });
         }
 
-        function renderDeptTable(latestMonthIdx) {
+        function renderDeptTable(reportYear, latestMonthIdx) {
             const tbody = document.getElementById('deptTableBody');
             const depts = currentDeptFilter === 'ALL'
                 ? [...new Set(currentDataset.map(r => r.department))]
@@ -992,10 +1139,14 @@
                 const act = currentDataset.filter(r => r.department === dept && !r.lastDay).length;
                 const budget = DEPT_BUDGETS[dept] || act;
                 const vacancy = Math.max(0, budget - act);
-                const deptLeavers = currentDataset.filter(r => r.department === dept && !!r.lastDay);
+                const deptLeavers = currentDataset.filter(r => {
+                    if (r.department !== dept || !r.lastDay) return false;
+                    const d = parseDateSafe(r.lastDay);
+                    return !d || d.getFullYear() === reportYear;
+                });
                 const monthLeavers = deptLeavers.filter(l => {
                     const d = parseDateSafe(l.lastDay);
-                    return d && d.getMonth() === latestMonthIdx;
+                    return d && d.getFullYear() === reportYear && d.getMonth() === latestMonthIdx;
                 }).length;
                 const ytdNum = act > 0 ? (deptLeavers.length / act) * 100 : 0;
 
@@ -1008,8 +1159,9 @@
                     statusHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">🟢 穩健</span>`;
                 }
 
+                const safeArg = dept.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
                 return `
-                    <tr class="hover:bg-slate-50/80 transition">
+                    <tr onclick="setDeptFilter(currentDeptFilter === '${safeArg}' ? 'ALL' : '${safeArg}')" title="點擊篩選／取消篩選此部門" class="hover:bg-teal-50/40 transition cursor-pointer">
                         <td class="px-5 py-3.5 font-bold text-[#0F2942]">${escapeHtml(dept)}</td>
                         <td class="px-4 py-3.5 text-center font-semibold text-slate-700">${act}</td>
                         <td class="px-4 py-3.5 text-center ${vacancy > 0 ? 'font-bold text-amber-600' : 'text-slate-400'}">${vacancy}</td>
@@ -1022,8 +1174,38 @@
         }
 
         /* =========================================================================
-           CLIENT-SIDE DATA PARSING (EXCEL TAB-SEPARATED & CSV)
+           CLIENT-SIDE DATA PARSING (EXCEL TAB-SEPARATED & RFC-4180 CSV)
            ========================================================================= */
+        function parseCsvLine(line) {
+            const cols = [];
+            let cur = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (inQuotes) {
+                    if (ch === '"' && line[i + 1] === '"') {
+                        cur += '"';
+                        i++;
+                    } else if (ch === '"') {
+                        inQuotes = false;
+                    } else {
+                        cur += ch;
+                    }
+                } else {
+                    if (ch === '"') {
+                        inQuotes = true;
+                    } else if (ch === ',') {
+                        cols.push(cur.trim());
+                        cur = '';
+                    } else {
+                        cur += ch;
+                    }
+                }
+            }
+            cols.push(cur.trim());
+            return cols;
+        }
+
         function parseTabularText(text) {
             const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim().length > 0);
             if (lines.length === 0) return [];
@@ -1035,7 +1217,7 @@
             lines.forEach((line, idx) => {
                 const cols = isTab
                     ? line.split('\t').map(c => c.trim())
-                    : (line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)|(?<=,)(?=,)|(?<=^)(?=,)|(?<=,)(?=$)/g) || line.split(',')).map(c => (c || '').replace(/^"|"$/g, '').trim());
+                    : parseCsvLine(line);
 
                 // Skip header row if detected
                 if (idx === 0 && /staff|dept|部門|員工/i.test(cols[0] + cols[1])) return;
@@ -1105,6 +1287,7 @@
             select.innerHTML = `<option value="ALL">全公司 (All Departments)</option>` +
                 depts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
             currentDeptFilter = 'ALL';
+            renderDeptFilterPills();
         }
 
         function resetToSampleData() {
@@ -1125,8 +1308,7 @@
             refreshDeptDropdown();
 
             document.getElementById('deptFilter').addEventListener('change', e => {
-                currentDeptFilter = e.target.value;
-                updateDashboard();
+                setDeptFilter(e.target.value);
             });
 
             document.getElementById('csvUploadInput').addEventListener('change', e => {
